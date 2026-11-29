@@ -57,5 +57,33 @@ namespace Glasses.Controllers
 
             return View(viewModel);
         }
+
+        public async Task<IActionResult> Details(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return NotFound();
+            }
+
+            var product = await _context.SanPhams
+                .Include(s => s.DanhMuc)
+                .Include(s => s.ThuongHieu)
+                .Include(s => s.BienThes)
+                .FirstOrDefaultAsync(s => s.MaSanPham == id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var relatedProducts = await _context.SanPhams
+                .Where(s => s.MaDanhMuc == product.MaDanhMuc && s.MaSanPham != product.MaSanPham)
+                .Take(4)
+                .ToListAsync();
+
+            ViewBag.RelatedProducts = relatedProducts;
+
+            return View(product);
+        }
     }
 }

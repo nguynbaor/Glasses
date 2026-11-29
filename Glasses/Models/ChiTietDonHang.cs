@@ -25,5 +25,8 @@ namespace Glasses.Models
 
         [ForeignKey("MaDonHang")]
         public virtual DonHang? DonHang { get; set; }
+
+        [ForeignKey("MaBienThe")]
+        public virtual BienThe? BienThe { get; set; }
     }
 }

@@ -1,0 +1,559 @@
+﻿@model Glasses.Models.SanPham
+
+@{
+    ViewData["Title"] = Model.TenSanPham;
+    var relatedProducts = ViewBag.RelatedProducts as List<Glasses.Models.SanPham> ?? new List<Glasses.Models.SanPham>();
+    var variants = Model.BienThes?.ToList() ?? new List<Glasses.Models.BienThe>();
+    var firstVariant = variants.FirstOrDefault();
+
+    string defaultImg = Url.Content("~/image/default.png");
+
+    string ResolveImg(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return defaultImg;
+        if (path.StartsWith("http://") || path.StartsWith("https://")) return path;
+        if (path.StartsWith("~/") || path.StartsWith("/")) return Url.Content(path);
+        return Url.Content("~/image/items/" + path);
+    }
+
+    string mainProductImg = ResolveImg(Model.HinhAnh);
+    string initialImgSrc = (firstVariant != null && !string.IsNullOrWhiteSpace(firstVariant.HinhAnh))
+        ? ResolveImg(firstVariant.HinhAnh)
+        : mainProductImg;
+
+    int discountPercent = 0;
+    if (Model.Gia > Model.GiaDaGiam && Model.Gia > 0)
+    {
+        discountPercent = (int)Math.Round((1 - (Model.GiaDaGiam / Model.Gia)) * 100);
+    }
+}
+
+<div class="container product-detail-page">
+    <nav class="detail-breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span>/</span>
+        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@Model.MaDanhMuc">
+            @(Model.DanhMuc?.TenDanhMuc ?? "Sản phẩm")
+        </a>
+        <span>/</span>
+        <span class="current">@Model.TenSanPham</span>
+    </nav>
+
+    <div class="detail-main-grid">
+        <div class="detail-gallery">
+            <div class="detail-img-box">
+                @if (discountPercent > 0)
+                {
+                    <span class="detail-badge">-@discountPercent%</span>
+                }
+                <img id="mainProductImg"
+                     src="@initialImgSrc"
+                     alt="@Model.TenSanPham"
+                     onerror="this.onerror=null; this.src='@defaultImg';" />
+            </div>
+        </div>
+
+        <div class="detail-info">
+            <h1 class="detail-title">@Model.TenSanPham</h1>
+
+            <div class="detail-meta-row">
+                <div class="detail-stars">
+                    ★★★★★ <span>(5.0)</span>
+                </div>
+                <span class="divider-pipe">|</span>
+                <span id="stockStatus" class="stock-badge @(firstVariant != null && firstVariant.SoLuongTon > 0 ? "in-stock" : "out-stock")">
+                    @(firstVariant != null && firstVariant.SoLuongTon > 0 ? $"Còn hàng ({firstVariant.SoLuongTon} sản phẩm)" : "Tạm hết hàng")
+                </span>
+            </div>
+
+            <div class="detail-price-box">
+                <span class="current-price">@Model.GiaDaGiam.ToString("N0")đ</span>
+                @if (Model.Gia > Model.GiaDaGiam)
+                {
+                    <span class="old-price">@Model.Gia.ToString("N0")đ</span>
+                }
+            </div>
+
+            <div class="detail-specs">
+                <p><strong>Mã SKU:</strong> @Model.MaSanPham</p>
+                <p><strong>Thương hiệu:</strong> @(Model.ThuongHieu?.TenThuongHieu ?? "Đang cập nhật")</p>
+                <p><strong>Danh mục:</strong> @(Model.DanhMuc?.TenDanhMuc ?? "Kính mắt")</p>
+                <p><strong>Chất liệu gọng:</strong> @(Model.ChatLieu ?? "Hợp kim / Nhựa cao cấp")</p>
+            </div>
+
+            <hr class="detail-divider" />
+
+            <form asp-controller="Home" asp-action="AddToCart" method="post" id="addToCartForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+                <input type="hidden" name="maBienThe" id="selectedVariantId" value="@(firstVariant?.MaBienThe ?? "")" />
+
+                @if (variants.Any())
+                {
+                    <div class="variant-section">
+                        <label class="variant-label">Màu sắc:</label>
+                        <div class="variant-list">
+                            @for (int i = 0; i < variants.Count; i++)
+                            {
+                                var v = variants[i];
+                                string colorName = string.IsNullOrWhiteSpace(v.MauSac) ? "Mặc định" : v.MauSac;
+                                string variantImg = !string.IsNullOrWhiteSpace(v.HinhAnh) ? ResolveImg(v.HinhAnh) : mainProductImg;
+
+                                <button type="button"
+                                        class="variant-btn @(i == 0 ? "active" : "") @(v.SoLuongTon <= 0 ? "disabled-variant" : "")"
+                                        data-variant-id="@v.MaBienThe"
+                                        data-stock="@v.SoLuongTon"
+                                        data-img="@variantImg"
+                                        onclick="selectVariant(this)">
+                                    @colorName
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="purchase-actions">
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+                        <input type="number"
+                               name="soLuong"
+                               id="qtyInput"
+                               value="1"
+                               min="1"
+                               max="@(firstVariant?.SoLuongTon > 0 ? firstVariant.SoLuongTon : 1)"
+                               readonly />
+                        <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                    </div>
+
+                    <button type="submit"
+                            id="btnSubmitCart"
+                            class="btn-buy-now"
+                            @(firstVariant == null || firstVariant.SoLuongTon <= 0 ? "disabled" : "")>
+                        @(firstVariant == null || firstVariant.SoLuongTon <= 0 ? "Hết hàng" : "Thêm vào giỏ hàng")
+                    </button>
+
+                    <a asp-controller="Home" asp-action="Cart" class="btn-view-cart" title="Đi tới giỏ hàng">
+                        Xem giỏ hàng
+                    </a>
+                </div>
+            </form>
+
+            <div class="policy-box">
+                <div class="policy-item">
+                    <span class="policy-icon">🚚</span>
+                    <div>
+                        <strong>Miễn phí giao hàng toàn quốc</strong>
+                        <p>Cho đơn hàng từ 500.000đ trở lên</p>
+                    </div>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-icon">🛡️</span>
+                    <div>
+                        <strong>Bảo hành gọng kính 12 tháng</strong>
+                        <p>Đổi trả miễn phí trong 7 ngày nếu lỗi nhà sản xuất</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (relatedProducts.Any())
+    {
+        <div class="related-section">
+            <p class="section_category_p">SẢN PHẨM CÙNG DANH MỤC</p>
+            <h2 class="section_title mb-4">CÓ THỂ BẠN SẼ THÍCH</h2>
+
+            <div class="products">
+                @foreach (var item in relatedProducts)
+                {
+                    string relImg = ResolveImg(item.HinhAnh);
+
+                    <div class="card">
+                        <div class="card_top">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.MaSanPham" class="d-flex align-items-center justify-content-center w-100 h-100">
+                                <img src="@relImg" alt="@item.TenSanPham" class="card_img" onerror="this.onerror=null; this.src='@defaultImg';" />
+                            </a>
+                        </div>
+                        <div class="card_body">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.MaSanPham">
+                                <h3 class="card_title">@item.TenSanPham</h3>
+                            </a>
+                            <p class="card_price">@item.GiaDaGiam.ToString("N0")đ</p>
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.MaSanPham" class="card_btn">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .product-detail-page {
+        margin-top: 4rem;
+        margin-bottom: 8rem;
+    }
+
+    .detail-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 1.4rem;
+        color: var(--colo-dark-2);
+        margin-bottom: 3rem;
+    }
+
+        .detail-breadcrumb a {
+            color: var(--colo-dark-2);
+        }
+
+            .detail-breadcrumb a:hover {
+                color: var(--colo-primary);
+            }
+
+        .detail-breadcrumb .current {
+            color: var(--colo-dark-1);
+            font-weight: 600;
+        }
+
+    .detail-main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+        align-items: start;
+    }
+
+    .detail-img-box {
+        position: relative;
+        width: 100%;
+        height: 46rem;
+        background-color: #f9f9f9;
+        border: 1px solid #eeeeee;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        overflow: hidden;
+    }
+
+        .detail-img-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .detail-img-box:hover img {
+            transform: scale(1.05);
+        }
+
+    .detail-badge {
+        position: absolute;
+        top: 1.6rem;
+        left: 1.6rem;
+        background-color: var(--colo-primary);
+        color: #fff;
+        font-size: 1.3rem;
+        font-weight: 600;
+        padding: 0.5rem 1.2rem;
+        border-radius: 0.4rem;
+    }
+
+    .detail-title {
+        font-size: 2.6rem;
+        font-weight: 700;
+        color: var(--colo-dark-1);
+        line-height: 1.35;
+        margin-bottom: 1.2rem;
+    }
+
+    .detail-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        font-size: 1.4rem;
+        margin-bottom: 1.8rem;
+    }
+
+    .detail-stars {
+        color: #ffad33;
+        font-size: 1.6rem;
+    }
+
+        .detail-stars span {
+            color: var(--colo-dark-2);
+            font-size: 1.4rem;
+        }
+
+    .stock-badge.in-stock {
+        color: #00a843;
+        font-weight: 600;
+    }
+
+    .stock-badge.out-stock {
+        color: var(--colo-primary);
+        font-weight: 600;
+    }
+
+    .detail-price-box {
+        display: flex;
+        align-items: baseline;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .current-price {
+        font-size: 2.6rem;
+        font-weight: 700;
+        color: var(--colo-primary);
+    }
+
+    .old-price {
+        font-size: 1.7rem;
+        color: var(--colo-dark-2);
+        text-decoration: line-through;
+    }
+
+    .detail-specs {
+        background-color: #fafafa;
+        padding: 1.6rem 2rem;
+        border-radius: 0.8rem;
+        font-size: 1.45rem;
+        line-height: 1.8;
+        color: #333;
+    }
+
+    .detail-divider {
+        border: none;
+        border-top: 1px solid #e5e5e5;
+        margin: 2.2rem 0;
+    }
+
+    .variant-section {
+        margin-bottom: 2.4rem;
+    }
+
+    .variant-label {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .variant-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .variant-btn {
+        padding: 0.9rem 1.8rem;
+        font-size: 1.4rem;
+        font-weight: 500;
+        background-color: #fff;
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .variant-btn:hover {
+            border-color: var(--colo-primary);
+        }
+
+        .variant-btn.active {
+            background-color: var(--colo-primary);
+            color: #fff;
+            border-color: var(--colo-primary);
+        }
+
+        .variant-btn.disabled-variant {
+            opacity: 0.45;
+            text-decoration: line-through;
+        }
+
+    .purchase-actions {
+        display: flex;
+        align-items: stretch;
+        gap: 1.6rem;
+        margin-bottom: 2.8rem;
+    }
+
+    .qty-control {
+        display: flex;
+        align-items: center;
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .qty-btn {
+        width: 4.2rem;
+        height: 4.6rem;
+        border: none;
+        background-color: #fff;
+        font-size: 2rem;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .qty-btn:hover {
+            background-color: var(--colo-primary);
+            color: #fff;
+        }
+
+    #qtyInput {
+        width: 5.5rem;
+        height: 4.6rem;
+        border: none;
+        border-left: 1px solid #d1d5db;
+        border-right: 1px solid #d1d5db;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: 600;
+    }
+
+    .btn-buy-now {
+        flex: 1;
+        background-color: var(--colo-primary);
+        color: #fff;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1.6rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0 3rem;
+        transition: background 0.2s;
+    }
+
+        .btn-buy-now:hover:not(:disabled) {
+            background-color: #b93232;
+        }
+
+        .btn-buy-now:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+    .policy-box {
+        border: 1px solid #d1d5db;
+        border-radius: 0.8rem;
+        overflow: hidden;
+    }
+
+    .policy-item {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1.6rem 2rem;
+        border-bottom: 1px solid #d1d5db;
+        font-size: 1.4rem;
+    }
+
+        .policy-item:last-child {
+            border-bottom: none;
+        }
+
+    .policy-icon {
+        font-size: 2.6rem;
+    }
+
+    .policy-item p {
+        margin: 0.3rem 0 0;
+        color: var(--colo-dark-2);
+        font-size: 1.3rem;
+    }
+
+    .related-section {
+        margin-top: 8rem;
+    }
+
+    @@media only screen and (max-width: 850px) {
+            .detail-main-grid
+
+        {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        .detail-img-box {
+            height: 34rem;
+        }
+
+    }
+
+    .btn-view-cart {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 2rem;
+        border: 1.5px solid #db4444;
+        border-radius: 0.5rem;
+        color: #db4444;
+        background-color: #ffffff;
+        font-size: 1.5rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .btn-view-cart:hover {
+            background-color: #fff5f5;
+            color: #b93232;
+            border-color: #b93232;
+        }
+</style>
+
+@section Scripts {
+    <script>
+        function selectVariant(btn) {
+            document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const variantId = btn.getAttribute('data-variant-id');
+            const stock = parseInt(btn.getAttribute('data-stock')) || 0;
+            const variantImg = btn.getAttribute('data-img');
+
+            document.getElementById('selectedVariantId').value = variantId;
+
+            if (variantImg) {
+                document.getElementById('mainProductImg').src = variantImg;
+            }
+
+            const stockBadge = document.getElementById('stockStatus');
+            const qtyInput = document.getElementById('qtyInput');
+            const submitBtn = document.getElementById('btnSubmitCart');
+
+            if (stock > 0) {
+                stockBadge.textContent = `Còn hàng (${stock} sản phẩm)`;
+                stockBadge.className = 'stock-badge in-stock';
+                qtyInput.max = stock;
+                qtyInput.value = 1;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Thêm vào giỏ hàng';
+            } else {
+                stockBadge.textContent = 'Tạm hết hàng';
+                stockBadge.className = 'stock-badge out-stock';
+                qtyInput.max = 1;
+                qtyInput.value = 1;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Hết hàng';
+            }
+        }
+
+        function changeQty(delta) {
+            const qtyInput = document.getElementById('qtyInput');
+            const max = parseInt(qtyInput.max) || 1;
+            let current = parseInt(qtyInput.value) || 1;
+            let next = current + delta;
+
+            if (next < 1) next = 1;
+            if (next > max) next = max;
+
+            qtyInput.value = next;
+        }
+    </script>
+}
