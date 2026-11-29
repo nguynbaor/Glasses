@@ -1,0 +1,149 @@
+﻿@model Glasses.Models.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string defaultImg = Url.Content("~/image/default.png");
+}
+
+<div class="container my-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-transparent p-0" style="font-size: 1.4rem;">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-secondary text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Cart" class="text-secondary text-decoration-none">Giỏ hàng</a></li>
+            <li class="breadcrumb-item active text-dark fw-bold">Thanh toán</li>
+        </ol>
+    </nav>
+
+    <h2 class="fw-bold text-uppercase mb-4" style="font-size: 2.4rem; color: #111;">Thông Tin Thanh Toán</h2>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger" style="font-size: 1.4rem;"></div>
+    }
+
+    <form asp-controller="Home" asp-action="Checkout" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-5">
+            <!-- CỘT TRÁI: THÔNG TIN GIAO HÀNG -->
+            <div class="col-lg-7">
+                <div class="bg-white rounded shadow-sm p-4 p-md-5 border">
+                    <h4 class="fw-bold mb-4 pb-2 border-bottom" style="font-size: 1.8rem;">Địa chỉ nhận hàng</h4>
+
+                    <div class="mb-4">
+                        <label asp-for="HoTenNguoiNhan" class="form-label fw-semibold" style="font-size: 1.45rem;">Họ và tên người nhận *</label>
+                        <input asp-for="HoTenNguoiNhan" class="form-control checkout-input" placeholder="Nhập họ tên người nhận" />
+                        <span asp-validation-for="HoTenNguoiNhan" class="text-danger" style="font-size: 1.3rem;"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="SoDienThoai" class="form-label fw-semibold" style="font-size: 1.45rem;">Số điện thoại *</label>
+                        <input asp-for="SoDienThoai" class="form-control checkout-input" placeholder="Ví dụ: 0901234567" />
+                        <span asp-validation-for="SoDienThoai" class="text-danger" style="font-size: 1.3rem;"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DiaChiGiaoHang" class="form-label fw-semibold" style="font-size: 1.45rem;">Địa chỉ giao hàng chi tiết *</label>
+                        <input asp-for="DiaChiGiaoHang" class="form-control checkout-input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố" />
+                        <span asp-validation-for="DiaChiGiaoHang" class="text-danger" style="font-size: 1.3rem;"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="GhiChu" class="form-label fw-semibold" style="font-size: 1.45rem;">Ghi chú đơn hàng (tùy chọn)</label>
+                        <textarea asp-for="GhiChu" class="form-control" rows="3" style="font-size: 1.45rem;"
+                                  placeholder="Ghi chú về thời gian giao hàng hoặc yêu cầu cắt tròng kính..."></textarea>
+                    </div>
+
+                    <h4 class="fw-bold mt-5 mb-3 pb-2 border-bottom" style="font-size: 1.8rem;">Phương thức thanh toán</h4>
+
+                    <div class="form-check mb-3" style="font-size: 1.45rem;">
+                        <input class="form-check-input" type="radio" asp-for="PhuongThucThanhToan" value="COD" id="payCod" checked />
+                        <label class="form-check-label fw-medium" for="payCod">
+                            Thanh toán tiền mặt khi nhận hàng (COD)
+                        </label>
+                    </div>
+
+                    <div class="form-check" style="font-size: 1.45rem;">
+                        <input class="form-check-input" type="radio" asp-for="PhuongThucThanhToan" value="BANK" id="payBank" />
+                        <label class="form-check-label fw-medium" for="payBank">
+                            Chuyển khoản ngân hàng qua mã QR
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: TÓM TẮT ĐƠN HÀNG -->
+            <div class="col-lg-5">
+                <div class="bg-white rounded shadow-sm p-4 p-md-5 border">
+                    <h4 class="fw-bold mb-4 pb-2 border-bottom" style="font-size: 1.8rem;">Đơn hàng của bạn (@Model.CartItems.Count sản phẩm)</h4>
+
+                    <div class="order-items-list mb-4">
+                        @foreach (var item in Model.CartItems)
+                        {
+                            var sp = item.BienThe?.SanPham;
+                            decimal donGia = sp?.GiaDaGiam ?? 0;
+                            decimal thanhTien = donGia * item.SoLuong;
+
+                            string rawImg = !string.IsNullOrWhiteSpace(item.BienThe?.HinhAnh) ? item.BienThe.HinhAnh : sp?.HinhAnh ?? "";
+                            string imgSrc = string.IsNullOrWhiteSpace(rawImg)
+                            ? defaultImg
+                            : (rawImg.StartsWith("http") ? rawImg : Url.Content("~/image/items/" + rawImg));
+
+                            <div class="d-flex align-items-center justify-content-between py-3 border-bottom gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="@imgSrc" alt="@sp?.TenSanPham" onerror="this.onerror=null; this.src='@defaultImg';"
+                                         style="width: 56px; height: 56px; object-fit: contain; border: 1px solid #eee; border-radius: 6px; padding: 3px;" />
+                                    <div>
+                                        <p class="fw-bold mb-1 text-dark" style="font-size: 1.4rem;">@sp?.TenSanPham</p>
+                                        <span class="text-muted" style="font-size: 1.25rem;">
+                                            Màu: @(item.BienThe?.MauSac ?? "Mặc định") × <strong>@item.SoLuong</strong>
+                                        </span>
+                                    </div>
+                                </div>
+                                <span class="fw-bold text-nowrap" style="font-size: 1.45rem;">@thanhTien.ToString("N0")đ</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2" style="font-size: 1.45rem;">
+                        <span class="text-secondary">Tạm tính:</span>
+                        <span class="fw-semibold">@Model.TongTien.ToString("N0")đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2 border-bottom" style="font-size: 1.45rem;">
+                        <span class="text-secondary">Phí vận chuyển:</span>
+                        <span class="text-success fw-semibold">Miễn phí</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center py-4">
+                        <span class="fw-bold" style="font-size: 1.7rem;">Tổng cộng:</span>
+                        <span class="fw-bold" style="font-size: 2.3rem; color: #db4444;">@Model.TongTien.ToString("N0")đ</span>
+                    </div>
+
+                    <button type="submit" class="btn w-100 text-white fw-bold py-3 text-uppercase"
+                            style="background-color: #db4444; font-size: 1.55rem; border-radius: 6px;">
+                        Xác nhận đặt hàng
+                    </button>
+
+                    <a asp-controller="Home" asp-action="Cart" class="btn btn-outline-secondary w-100 mt-3 py-2" style="font-size: 1.4rem;">
+                        ← Quay lại giỏ hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .checkout-input {
+        height: 4.5rem;
+        font-size: 1.45rem;
+        border-radius: 0.5rem;
+    }
+
+    .checkout-input:focus {
+        border-color: #db4444;
+        box-shadow: 0 0 0 0.2rem rgba(219, 68, 68, 0.2);
+    }
+</style>

@@ -1,49 +1,58 @@
 ﻿@model Glasses.Models.ViewModels.CategorySidebarViewModel
 
 <div class="sidebar-filter">
-    <div class="filter-price mt-4">
-        <h6 class="fw-bold mb-3 text-uppercase" style="font-size: 1.1rem;">Khoảng Giá</h6>
+    <!-- KHU VỰC LỌC -->
+    <div class="filter-section filter-price">
+        <h4 class="filter-title">Khoảng Giá</h4>
 
         <form asp-controller="Product" asp-action="Index" method="get" id="priceFilterForm">
             <input type="hidden" name="categoryId" value="@Model.ActiveCategoryId" />
             <input type="hidden" name="sortBy" value="@Context.Request.Query["sortBy"]" />
 
-            <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="price-input-group">
                 <input type="number"
                        name="minPrice"
                        id="minPrice"
                        class="form-control price-input"
                        placeholder="₫ TỪ"
-                       value="@(Model.MinPrice > 0 ? Model.MinPrice : "")"
+                       value="@(Model.MinPrice > 0 ? Model.MinPrice.ToString("0") : "")"
                        min="0" />
-                <span class="text-secondary fw-bold">-</span>
+                <span class="price-separator">-</span>
                 <input type="number"
                        name="maxPrice"
                        id="maxPrice"
                        class="form-control price-input"
                        placeholder="₫ ĐẾN"
-                       value="@(Model.MaxPrice > 0 ? Model.MaxPrice : "")"
+                       value="@(Model.MaxPrice > 0 ? Model.MaxPrice.ToString("0") : "")"
                        min="0" />
             </div>
 
-            <button type="submit" class="btn btn-orange w-100 fw-bold text-white text-uppercase py-2">
+            <button type="submit" class="btn-filter-red">
                 Áp dụng
             </button>
         </form>
     </div>
 
-    <div>
-        <h4 class="filter-title fw-bold mb-3">Danh Mục Sản Phẩm</h4>
-        <ul class="list-unstyled category-list">
+    <!-- KHU VỰC DANH MỤC SẢN PHẨM -->
+    <div class="filter-section mt-5">
+        <h4 class="filter-title">Danh Mục Sản Phẩm</h4>
+        <ul class="list-unstyled category-list mb-0">
+            <li class="category-item">
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   class="category-link @(string.IsNullOrEmpty(Model.ActiveCategoryId) ? "active-category" : "")">
+                    Tất cả sản phẩm
+                </a>
+            </li>
             @foreach (var cat in Model.Categories)
             {
                 bool isActive = cat.MaDanhMuc == Model.ActiveCategoryId;
-                <li class="category-item py-2 border-bottom">
+                <li class="category-item">
                     <a asp-controller="Product"
                        asp-action="Index"
                        asp-route-categoryId="@cat.MaDanhMuc"
                        asp-route-mainCategory="@cat.TenDanhMuc"
-                       class="text-decoration-none @(isActive ? "active-category" : "text-secondary")">
+                       class="category-link @(isActive ? "active-category" : "")">
                         @cat.TenDanhMuc
                     </a>
                 </li>
@@ -53,35 +62,131 @@
 </div>
 
 <style>
+    .sidebar-filter {
+        background-color: #ffffff;
+        border: 1px solid #eeeeee;
+        border-radius: 0.8rem;
+        padding: 2.2rem 2rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
     .filter-title {
-        font-size: 1.1rem;
-        color: #222;
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: #111111;
+        text-transform: uppercase;
+        padding-bottom: 1.2rem;
+        margin-bottom: 1.6rem;
+        border-bottom: 2px solid #db4444;
     }
 
-    .custom-range::-webkit-slider-thumb {
-        background: #f36f21;
+    .price-input-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.6rem;
     }
 
-    .custom-range::-moz-range-thumb {
-        background: #f36f21;
+    .price-input {
+        height: 4.4rem;
+        font-size: 1.45rem;
+        text-align: center;
+        border: 1.5px solid #d1d5db;
+        border-radius: 0.5rem;
+        padding: 0.6rem 0.8rem;
+        color: #222222;
     }
 
-    .category-list .category-item a {
-        transition: color 0.2s ease;
-        font-size: 0.95rem;
-    }
-
-        .category-list .category-item a:hover {
-            color: #f36f21 !important;
+        .price-input:focus {
+            border-color: #db4444;
+            box-shadow: 0 0 0 0.25rem rgba(219, 68, 68, 0.2);
+            outline: none;
         }
+
+        .price-input::-webkit-outer-spin-button,
+        .price-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+    .price-input {
+        -moz-appearance: textfield;
+    }
+
+    .price-separator {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #666666;
+    }
+
+    .btn-filter-red {
+        width: 100%;
+        height: 4.5rem;
+        background-color: #db4444;
+        color: #ffffff;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+        .btn-filter-red:hover {
+            background-color: #b93232;
+        }
+
+    .category-list .category-item {
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .category-list .category-item:last-child {
+            border-bottom: none;
+        }
+
+    .category-link {
+        display: block;
+        padding: 1.2rem 0.8rem;
+        font-size: 1.55rem;
+        color: #444444;
+        text-decoration: none;
+        border-radius: 0.4rem;
+        transition: all 0.2s ease;
+    }
+
+        .category-link:hover {
+            color: #db4444;
+            background-color: #fff5f5;
+            padding-left: 1.4rem;
+        }
+
     .active-category {
-        color: #f36f21 !important;
+        color: #db4444 !important;
         font-weight: 700 !important;
+        background-color: #fff5f5;
+        border-left: 4px solid #db4444;
+        padding-left: 1.2rem;
     }
 </style>
 
 <script>
-    function updatePriceLabel(val) {
-        document.getElementById('maxPriceLabel').innerText = parseInt(val).toLocaleString('vi-VN') + ' VNĐ';
-    }
+    document.addEventListener('DOMContentLoaded', function () {
+        const priceForm = document.getElementById('priceFilterForm');
+        if (priceForm) {
+            priceForm.addEventListener('submit', function (e) {
+                const minVal = document.getElementById('minPrice').value;
+                const maxVal = document.getElementById('maxPrice').value;
+
+                if (minVal !== '' && maxVal !== '') {
+                    if (parseFloat(minVal) > parseFloat(maxVal)) {
+                        e.preventDefault();
+                        alert('Vui lòng nhập "Giá từ" nhỏ hơn hoặc bằng "Giá đến"!');
+                        document.getElementById('minPrice').focus();
+                    }
+                }
+            });
+        }
+    });
 </script>

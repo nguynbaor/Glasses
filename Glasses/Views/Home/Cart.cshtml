@@ -1,99 +1,111 @@
-﻿@{
-    ViewData["Title"] = "Giỏ hàng";
+﻿@model List<Glasses.Models.ChiTietGioHang>
+
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    decimal tongTien = Model.Sum(item => (item.BienThe?.SanPham?.GiaDaGiam ?? 0) * item.SoLuong);
+    string defaultImg = Url.Content("~/image/default.png");
 }
 
-<!-- Khu vực hiển thị Giỏ hàng -->
-<section class="section">
-    <div class="container">
-        <div class="cart">
-            <div class="cart_header">
-                <p class="cart_header_id">Mã Sản phẩm</p>
-                <p class="cart_header_title">Tên Sản Phẩm</p>
-                <p class="cart_header_image">Hình Ảnh</p>
-                <p class="cart_header_price">Đơn Giá</p>
-                <p class="cart_header_delete">Thao tác</p>
-            </div>
+<div class="container my-5" style="min-height: 50vh;">
+    <h2 class="fw-bold text-uppercase mb-4" style="font-size: 2.4rem; color: #111;">Giỏ Hàng Của Bạn</h2>
 
-            <div class="cart-items" id="cartItemsContainer">
-            </div>
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive bg-white rounded shadow-sm p-4 mb-4">
+            <table class="table align-middle mb-0" style="font-size: 1.45rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Phân loại</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-center">Số lượng</th>
+                        <th class="text-end">Thành tiền</th>
+                        <th class="text-center">Xóa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var sp = item.BienThe?.SanPham;
+                        decimal donGia = sp?.GiaDaGiam ?? 0;
+                        decimal thanhTien = donGia * item.SoLuong;
 
-            <div class="cart_summary" style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 15px 20px; border-radius: 8px;">
-                <h4 style="margin: 0;">Tổng tiền: <span id="cartTotalPrice" style="color: #d9534f; font-weight: bold;">0₫</span></h4>
-                <button id="btnCheckout" class="btn" style="padding: 10px 25px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">
-                    Tiến hành thanh toán
-                </button>
+                        string rawImg = !string.IsNullOrWhiteSpace(item.BienThe?.HinhAnh) ? item.BienThe.HinhAnh : sp?.HinhAnh ?? "";
+                        string imgSrc = string.IsNullOrWhiteSpace(rawImg)
+                        ? defaultImg
+                        : (rawImg.StartsWith("http") ? rawImg : Url.Content("~/image/items/" + rawImg));
+
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <a asp-controller="Product" asp-action="Details" asp-route-id="@sp?.MaSanPham">
+                                        <img src="@imgSrc" alt="@sp?.TenSanPham" onerror="this.onerror=null; this.src='@defaultImg';"
+                                             style="width: 70px; height: 70px; object-fit: contain; border: 1px solid #eee; border-radius: 6px; padding: 4px;" />
+                                    </a>
+                                    <a asp-controller="Product" asp-action="Details" asp-route-id="@sp?.MaSanPham"
+                                       class="text-decoration-none fw-bold text-dark">
+                                        @(sp?.TenSanPham ?? "Sản phẩm")
+                                    </a>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border px-3 py-2" style="font-size: 1.3rem;">
+                                    @(item.BienThe?.MauSac ?? "Mặc định")
+                                </span>
+                            </td>
+                            <td class="text-end fw-semibold">@donGia.ToString("N0")đ</td>
+                            <td class="text-center">
+                                <form asp-controller="Home" asp-action="UpdateCartQuantity" method="post" class="d-inline-flex align-items-center gap-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maGioHang" value="@item.MaGioHang" />
+                                    <input type="hidden" name="maBienThe" value="@item.MaBienThe" />
+                                    <input type="number" name="soLuong" value="@item.SoLuong" min="1" max="@(item.BienThe?.SoLuongTon ?? 99)"
+                                           class="form-control text-center" style="width: 65px; font-size: 1.4rem;"
+                                           onchange="this.form.submit()" />
+                                </form>
+                            </td>
+                            <td class="text-end fw-bold" style="color: #db4444;">@thanhTien.ToString("N0")đ</td>
+                            <td class="text-center">
+                                <form asp-controller="Home" asp-action="RemoveFromCart" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maGioHang" value="@item.MaGioHang" />
+                                    <input type="hidden" name="maBienThe" value="@item.MaBienThe" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger px-3 py-1" style="font-size: 1.3rem;">
+                                        Xóa
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center bg-white rounded shadow-sm p-4">
+            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary px-4 py-2" style="font-size: 1.45rem;">
+                ← Tiếp tục mua sắm
+            </a>
+
+            <div class="text-end">
+                <p class="mb-2" style="font-size: 1.6rem;">
+                    Tổng thanh toán: <strong style="font-size: 2.2rem; color: #db4444;">@tongTien.ToString("N0")đ</strong>
+                </p>
+                <a asp-controller="Home" asp-action="Checkout" class="btn text-white fw-bold px-5 py-3"
+                   style="background-color: #db4444; font-size: 1.5rem; border-radius: 6px;">
+                    Tiến hành đặt hàng
+                </a>
             </div>
         </div>
-    </div>
-</section>
-
-@section Scripts {
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            renderCart();
-
-            function renderCart() {
-                const container = document.getElementById('cartItemsContainer');
-                const totalPriceEl = document.getElementById('cartTotalPrice');
-                let cart = JSON.parse(localStorage.getItem('cart')) || [];
-
-                if (cart.length === 0) {
-                    container.innerHTML = `
-                        <div style="text-align: center; padding: 40px 0; color: #777;">
-                            <p>Chưa có sản phẩm</p>
-                            <a href="/" style="color: #007bff; text-decoration: underline;">Quay lại</a>
-                        </div>`;
-                    if (totalPriceEl) totalPriceEl.textContent = '0₫';
-                    return;
-                }
-
-                let html = '';
-                let grandTotal = 0;
-
-                cart.forEach((item, index) => {
-                    const itemTotal = (item.price || 0) * (item.quantity || 1);
-                    grandTotal += itemTotal;
-
-                    html += `
-                        <div class="cart_item" style="display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee;">
-                            <p class="cart_header_id">${item.id}</p>
-                            <p class="cart_header_title" style="font-weight: 600;">${item.title}</p>
-                            <div class="cart_header_image">
-                                <img src="${item.image}" alt="${item.title}" style="width: 60px; height: 60px; object-fit: contain;" />
-                            </div>
-                            <p class="cart_header_price">${(item.price || 0).toLocaleString('vi-VN')}₫ <span style="font-size: 0.85em; color: #666;">(x${item.quantity || 1})</span></p>
-                            <div class="cart_header_delete">
-                                <button class="btn-remove" data-index="${index}" style="background: #ff4d4f; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
-                                    Xóa
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                });
-
-                container.innerHTML = html;
-                if (totalPriceEl) totalPriceEl.textContent = grandTotal.toLocaleString('vi-VN') + '₫';
-
-                document.querySelectorAll('.btn-remove').forEach(btn => {
-                    btn.addEventListener('click', function () {
-                        const idx = parseInt(this.getAttribute('data-index'));
-                        removeFromCart(idx);
-                    });
-                });
-            }
-
-            function removeFromCart(index) {
-                let cart = JSON.parse(localStorage.getItem('cart')) || [];
-                cart.splice(index, 1);
-                localStorage.setItem('cart', JSON.stringify(cart));
-
-                renderCart();
-
-                if (typeof window.updateCartBadge === 'function') {
-                    window.updateCartBadge();
-                }
-            }
-        });
-    </script>
-}
+    }
+    else
+    {
+        <div class="text-center bg-white rounded shadow-sm py-5">
+            <p class="text-muted mb-4" style="font-size: 1.6rem;">Giỏ hàng của bạn hiện đang trống.</p>
+            <a asp-controller="Product" asp-action="Index" class="btn text-white fw-bold px-4 py-2"
+               style="background-color: #db4444; font-size: 1.5rem;">
+                Khám phá sản phẩm ngay
+            </a>
+        </div>
+    }
+</div>

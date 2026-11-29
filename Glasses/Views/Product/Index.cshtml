@@ -5,14 +5,14 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<header class="header page-header py-4 bg-light mb-4">
+<header class="header page-header py-4 bg-light mb-5">
     <div class="container">
-        <h2 class="fw-bold mb-2 text-uppercase" style="font-size: 2rem;">
+        <h2 class="fw-bold mb-2 text-uppercase" style="font-size: 2.6rem; color: #111;">
             @Model.CurrentCategoryName
         </h2>
 
         <nav aria-label="breadcrumb">
-            <ol class="breadcrumb bg-transparent p-0 m-0" style="font-size: 1rem;">
+            <ol class="breadcrumb bg-transparent p-0 m-0" style="font-size: 1.4rem;">
                 <li class="breadcrumb-item">
                     <a href="/" class="text-secondary text-decoration-none">Trang chủ</a>
                 </li>
@@ -31,11 +31,12 @@
     </div>
 </header>
 
-<section class="section">
+<section class="section mb-5">
     <div class="container">
         <div class="row">
+            <!-- CỘT THANH BÊN (SIDEBAR) -->
             <div class="col-lg-3 col-md-4 pe-lg-4 mb-4">
-                <div class="sidebar-float-wrapper p-4">
+                <div class="sidebar-float-wrapper">
                     @await Component.InvokeAsync("CategorySidebar", new {
                     activeCategoryId = Model.ActiveCategoryId,
                                         minPrice = Model.MinPrice,
@@ -44,13 +45,22 @@
                 </div>
             </div>
 
+            <!-- CỘT DANH SÁCH SẢN PHẨM -->
             <div class="col-lg-9 col-md-8">
-                <div class="d-flex justify-content-between align-items-center mb-4 filter-header-bar p-3 bg-white rounded shadow-sm">
-                    <p class="text-secondary m-0 fw-medium" style="font-size: 1.05rem;">Hiển thị 1–@Model.Products.Count của @Model.TotalCount kết quả</p>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 filter-header-bar p-4 bg-white rounded shadow-sm">
+                    <p class="text-secondary m-0 fw-medium" style="font-size: 1.45rem;">
+                        Hiển thị <strong>1–@Model.Products.Count</strong> của <strong>@Model.TotalCount</strong> kết quả
+                    </p>
 
                     <form method="get" id="sortForm" class="d-inline-block m-0">
                         <input type="hidden" name="categoryId" value="@Model.ActiveCategoryId" />
-                        <select name="sortBy" class="form-select border-0 bg-light fw-medium" style="width: 210px; font-size: 1rem; padding: 8px 12px;" onchange="this.form.submit()">
+                        <input type="hidden" name="minPrice" value="@(Model.MinPrice > 0 ? Model.MinPrice.ToString("0") : "")" />
+                        <input type="hidden" name="maxPrice" value="@(Model.MaxPrice > 0 ? Model.MaxPrice.ToString("0") : "")" />
+
+                        <select name="sortBy"
+                                class="form-select border bg-light fw-medium"
+                                style="width: 230px; font-size: 1.4rem; padding: 10px 14px;"
+                                onchange="this.form.submit()">
                             <option value="default" selected="@(Model.SelectedSort == "default")">Sắp xếp mặc định</option>
                             <option value="price_asc" selected="@(Model.SelectedSort == "price_asc")">Giá từ thấp đến cao</option>
                             <option value="price_desc" selected="@(Model.SelectedSort == "price_desc")">Giá từ cao đến thấp</option>
@@ -63,30 +73,46 @@
                     {
                         foreach (var item in Model.Products)
                         {
+                            string defaultImg = Url.Content("~/image/default.png");
                             string imgSrc = string.IsNullOrEmpty(item.HinhAnh)
-                            ? Url.Content("~/image/items/default.png")
+                            ? defaultImg
                             : (item.HinhAnh.StartsWith("http") ? item.HinhAnh : Url.Content("~/image/items/" + item.HinhAnh));
 
                             <div class="col product-item">
-                                <div class="card h-100 border-0 shadow-sm text-center product-card float-hover p-2">
-                                    <div class="product-img-box p-3 d-flex align-items-center justify-content-center" style="height: 220px; background-color: #f9f9f9; border-radius: 8px;">
-                                        <img src="@imgSrc" class="card-img-top img-fluid product-img-float" alt="@item.TenSanPham" style="max-height: 190px; object-fit: contain;" />
-                                    </div>
+                                <div class="card h-100 border-0 shadow-sm text-center product-card float-hover p-3">
+                                    <!-- Bấm vào ảnh chuyển sang trang Chi tiết sản phẩm -->
+                                    <a asp-controller="Product"
+                                       asp-action="Details"
+                                       asp-route-id="@item.MaSanPham"
+                                       class="text-decoration-none d-block">
+                                        <div class="product-img-box p-3 d-flex align-items-center justify-content-center" style="height: 220px; background-color: #f9f9f9; border-radius: 8px;">
+                                            <img src="@imgSrc"
+                                                 class="card-img-top img-fluid product-img-float"
+                                                 alt="@item.TenSanPham"
+                                                 onerror="this.onerror=null; this.src='@defaultImg';"
+                                                 style="max-height: 190px; object-fit: contain;" />
+                                        </div>
+                                    </a>
 
                                     <div class="d-flex justify-content-center gap-2 my-3">
                                         <span class="color-dot bg-dark border"></span>
-                                        <span class="color-dot" style="background-color: #d9534f;"></span>
+                                        <span class="color-dot" style="background-color: #db4444;"></span>
                                         <span class="color-dot border" style="background-color: #fff;"></span>
                                     </div>
 
                                     <div class="card-body p-2 d-flex flex-column justify-content-between">
-                                        <h6 class="card-title text-uppercase fw-bold text-dark mb-3" style="font-size: 1rem; min-height: 48px; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
-                                            @item.TenSanPham
-                                        </h6>
+                                        <!-- Bấm vào tên chuyển sang trang Chi tiết sản phẩm -->
+                                        <a asp-controller="Product"
+                                           asp-action="Details"
+                                           asp-route-id="@item.MaSanPham"
+                                           class="product-title-link text-decoration-none">
+                                            <h6 class="card-title text-uppercase fw-bold mb-3">
+                                                @item.TenSanPham
+                                            </h6>
+                                        </a>
 
                                         <div class="mt-auto">
-                                            <button class="btn btn-orange w-100 rounded-pill fw-bold text-white py-2 btn-add-cart-float"
-                                                    style="font-size: 1.05rem;"
+                                            <button class="btn btn-red w-100 rounded-pill fw-bold text-white py-2 btn-add-cart-float"
                                                     data-id="@item.MaSanPham"
                                                     data-title="@item.TenSanPham"
                                                     data-image="@imgSrc"
@@ -102,7 +128,7 @@
                     else
                     {
                         <div class="col-12 text-center py-5">
-                            <p class="text-muted fs-4">Không tìm thấy sản phẩm phù hợp.</p>
+                            <p class="text-muted" style="font-size: 1.6rem;">Không tìm thấy sản phẩm phù hợp.</p>
                         </div>
                     }
                 </div>
@@ -114,9 +140,7 @@
 @section Styles {
     <style>
         .sidebar-float-wrapper {
-            background: #fff;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
@@ -128,7 +152,7 @@
         .product-card {
             border-radius: 12px;
             background: #fff;
-            min-height: 410px;
+            min-height: 420px;
             transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
@@ -145,14 +169,33 @@
             transform: scale(1.08);
         }
 
-        .btn-orange {
-            background-color: #f36f21;
+        .product-title-link .card-title {
+            font-size: 1.45rem;
+            color: #222222;
+            min-height: 4.2rem;
+            line-height: 1.45;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            transition: color 0.2s ease;
+        }
+
+        .product-title-link:hover .card-title {
+            color: #db4444;
+        }
+
+        .btn-red {
+            background-color: #db4444;
             border: none;
+            font-size: 1.5rem;
+            padding: 1rem 1.2rem !important;
             transition: background-color 0.2s ease, transform 0.15s ease;
         }
 
-            .btn-orange:hover {
-                background-color: #d85c13;
+            .btn-red:hover {
+                background-color: #b93232;
+                color: #ffffff;
                 transform: scale(1.02);
             }
 
@@ -160,26 +203,6 @@
             opacity: 1 !important;
             visibility: visible !important;
         }
-
-        .price-input::-webkit-outer-spin-button,
-        .price-input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .price-input {
-            -moz-appearance: textfield;
-            font-size: 0.95rem;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            text-align: center;
-        }
-
-            .price-input:focus {
-                border-color: #f36f21;
-                box-shadow: 0 0 0 0.2rem rgba(243, 111, 33, 0.25);
-            }
-
     </style>
 }
 

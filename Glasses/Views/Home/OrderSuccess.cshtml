@@ -1,0 +1,73 @@
+﻿@model Glasses.Models.DonHang
+
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var bienTheDict = ViewBag.BienTheDict as Dictionary<string, Glasses.Models.BienThe>
+                      ?? new Dictionary<string, Glasses.Models.BienThe>();
+    var shippingInfo = TempData["ShippingInfo"] as string;
+}
+
+<div class="container my-5">
+    <div class="bg-white rounded shadow-sm border p-5 mx-auto" style="max-width: 760px;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                 style="width: 72px; height: 72px; background-color: #e6f7ed; color: #00a843; font-size: 3.4rem;">
+                ✓
+            </div>
+            <h2 class="fw-bold text-uppercase" style="font-size: 2.4rem; color: #111;">Đặt Hàng Thành Công!</h2>
+            <p class="text-secondary mt-2" style="font-size: 1.5rem;">
+                Cảm ơn bạn đã mua sắm tại cửa hàng. Đơn hàng của bạn đang được xử lý.
+            </p>
+        </div>
+
+        <div class="bg-light rounded p-4 mb-4" style="font-size: 1.45rem; line-height: 1.9;">
+            <p class="mb-1"><strong>Mã đơn hàng:</strong> <span style="color: #db4444; font-weight: 700;">@Model.MaDonHang</span></p>
+            <p class="mb-1"><strong>Ngày đặt:</strong> @(Model.NgayDat?.ToString("dd/MM/yyyy HH:mm") ?? DateTime.Now.ToString("dd/MM/yyyy HH:mm"))</p>
+            <p class="mb-1"><strong>Trạng thái:</strong> <span class="badge bg-warning text-dark px-3 py-1">@Model.TrangThai</span></p>
+            @if (!string.IsNullOrWhiteSpace(shippingInfo))
+            {
+                <p class="mb-0"><strong>Thông tin nhận hàng:</strong> @shippingInfo</p>
+            }
+        </div>
+
+        <table class="table align-middle mb-4" style="font-size: 1.4rem;">
+            <thead class="table-light">
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Màu sắc</th>
+                    <th class="text-center">SL</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ChiTietDonHangs != null)
+                {
+                    foreach (var ct in Model.ChiTietDonHangs)
+                    {
+                        bienTheDict.TryGetValue(ct.MaBienThe, out var bienThe);
+                        <tr>
+                            <td class="fw-semibold">@(bienThe?.SanPham?.TenSanPham ?? ct.MaBienThe)</td>
+                            <td>@(bienThe?.MauSac ?? "Mặc định")</td>
+                            <td class="text-center">@ct.SoLuong</td>
+                            <td class="text-end fw-bold">@((ct.DonGia * ct.SoLuong).ToString("N0"))đ</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold" style="font-size: 1.6rem;">Tổng thanh toán:</td>
+                    <td class="text-end fw-bold" style="font-size: 1.9rem; color: #db4444;">@Model.TongTien.ToString("N0")đ</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="text-center">
+            <a asp-controller="Product" asp-action="Index" class="btn text-white fw-bold px-5 py-3"
+               style="background-color: #db4444; font-size: 1.5rem; border-radius: 6px;">
+                Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</div>

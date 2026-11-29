@@ -1046,3 +1046,52 @@ main {
         margin-left: 1rem;
     }
 }
+
+.product-title-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+    .product-title-link:hover .card_title {
+        color: #db4444;
+        transition: color 0.2s ease;
+    }
+
+.product-detail-link img {
+    transition: transform 0.25s ease;
+}
+
+.product-detail-link:hover img {
+    transform: scale(1.05);
+}
+
+.card_price_box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0.8rem 0;
+}
+
+.card_price {
+    color: #db4444;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.card_old_price {
+    color: #888888;
+    font-size: 1.4rem;
+    text-decoration: line-through;
+    margin: 0;
+}
+
+.card_top_icon {
+    color: #111111 !important;
+    text-decoration: none;
+}
+
+    .card_top_icon:hover {
+        color: #db4444 !important;
+    }
