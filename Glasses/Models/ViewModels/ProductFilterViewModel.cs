@@ -20,5 +20,6 @@
         public string SelectedSort { get; set; } = "default";
         public decimal MinPrice { get; set; }
         public decimal MaxPrice { get; set; }
+        public string? SearchString { get; set; }
     }
 }
