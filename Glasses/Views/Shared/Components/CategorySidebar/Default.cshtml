@@ -6,6 +6,7 @@
         <h4 class="filter-title">Khoảng Giá</h4>
 
         <form asp-controller="Product" asp-action="Index" method="get" id="priceFilterForm">
+            <input type="hidden" name="searchString" value="@Context.Request.Query["searchString"]" />
             <input type="hidden" name="categoryId" value="@Model.ActiveCategoryId" />
             <input type="hidden" name="sortBy" value="@Context.Request.Query["sortBy"]" />
 

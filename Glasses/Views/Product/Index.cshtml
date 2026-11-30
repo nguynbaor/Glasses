@@ -3,6 +3,14 @@
 @{
     ViewData["Title"] = Model.CurrentCategoryName;
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string currentSearch = !string.IsNullOrWhiteSpace(Context.Request.Query["searchString"])
+        ? Context.Request.Query["searchString"].ToString()
+        : (Model.SearchString ?? "");
+
+    string currentSort = !string.IsNullOrWhiteSpace(Context.Request.Query["sortBy"])
+        ? Context.Request.Query["sortBy"].ToString()
+        : (Model.SelectedSort ?? "default");
 }
 
 <header class="header page-header py-4 bg-light mb-5">
@@ -34,7 +42,6 @@
 <section class="section mb-5">
     <div class="container">
         <div class="row">
-            <!-- CỘT THANH BÊN (SIDEBAR) -->
             <div class="col-lg-3 col-md-4 pe-lg-4 mb-4">
                 <div class="sidebar-float-wrapper">
                     @await Component.InvokeAsync("CategorySidebar", new {
@@ -45,14 +52,14 @@
                 </div>
             </div>
 
-            <!-- CỘT DANH SÁCH SẢN PHẨM -->
             <div class="col-lg-9 col-md-8">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 filter-header-bar p-4 bg-white rounded shadow-sm">
                     <p class="text-secondary m-0 fw-medium" style="font-size: 1.45rem;">
-                        Hiển thị <strong>1–@Model.Products.Count</strong> của <strong>@Model.TotalCount</strong> kết quả
+                        Hiển thị <strong>@(Model.Products.Any() ? $"1–{Model.Products.Count}" : "0")</strong> của <strong>@Model.TotalCount</strong> kết quả
                     </p>
 
-                    <form method="get" id="sortForm" class="d-inline-block m-0">
+                    <form asp-controller="Product" asp-action="Index" method="get" id="sortForm" class="d-inline-block m-0">
+                        <input type="hidden" name="searchString" value="@currentSearch" />
                         <input type="hidden" name="categoryId" value="@Model.ActiveCategoryId" />
                         <input type="hidden" name="minPrice" value="@(Model.MinPrice > 0 ? Model.MinPrice.ToString("0") : "")" />
                         <input type="hidden" name="maxPrice" value="@(Model.MaxPrice > 0 ? Model.MaxPrice.ToString("0") : "")" />
@@ -61,77 +68,20 @@
                                 class="form-select border bg-light fw-medium"
                                 style="width: 230px; font-size: 1.4rem; padding: 10px 14px;"
                                 onchange="this.form.submit()">
-                            <option value="default" selected="@(Model.SelectedSort == "default")">Sắp xếp mặc định</option>
-                            <option value="price_asc" selected="@(Model.SelectedSort == "price_asc")">Giá từ thấp đến cao</option>
-                            <option value="price_desc" selected="@(Model.SelectedSort == "price_desc")">Giá từ cao đến thấp</option>
+                            <option value="default" selected="@(currentSort == "default")">Sắp xếp mặc định</option>
+                            <option value="price_asc" selected="@(currentSort == "price_asc")">Giá từ thấp đến cao</option>
+                            <option value="price_desc" selected="@(currentSort == "price_desc")">Giá từ cao đến thấp</option>
                         </select>
                     </form>
                 </div>
 
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 product-grid">
-                    @if (Model.Products.Any())
-                    {
-                        foreach (var item in Model.Products)
-                        {
-                            string defaultImg = Url.Content("~/image/default.png");
-                            string imgSrc = string.IsNullOrEmpty(item.HinhAnh)
-                            ? defaultImg
-                            : (item.HinhAnh.StartsWith("http") ? item.HinhAnh : Url.Content("~/image/items/" + item.HinhAnh));
-
-                            <div class="col product-item">
-                                <div class="card h-100 border-0 shadow-sm text-center product-card float-hover p-3">
-                                    <!-- Bấm vào ảnh chuyển sang trang Chi tiết sản phẩm -->
-                                    <a asp-controller="Product"
-                                       asp-action="Details"
-                                       asp-route-id="@item.MaSanPham"
-                                       class="text-decoration-none d-block">
-                                        <div class="product-img-box p-3 d-flex align-items-center justify-content-center" style="height: 220px; background-color: #f9f9f9; border-radius: 8px;">
-                                            <img src="@imgSrc"
-                                                 class="card-img-top img-fluid product-img-float"
-                                                 alt="@item.TenSanPham"
-                                                 onerror="this.onerror=null; this.src='@defaultImg';"
-                                                 style="max-height: 190px; object-fit: contain;" />
-                                        </div>
-                                    </a>
-
-                                    <div class="d-flex justify-content-center gap-2 my-3">
-                                        <span class="color-dot bg-dark border"></span>
-                                        <span class="color-dot" style="background-color: #db4444;"></span>
-                                        <span class="color-dot border" style="background-color: #fff;"></span>
-                                    </div>
-
-                                    <div class="card-body p-2 d-flex flex-column justify-content-between">
-                                        <!-- Bấm vào tên chuyển sang trang Chi tiết sản phẩm -->
-                                        <a asp-controller="Product"
-                                           asp-action="Details"
-                                           asp-route-id="@item.MaSanPham"
-                                           class="product-title-link text-decoration-none">
-                                            <h6 class="card-title text-uppercase fw-bold mb-3">
-                                                @item.TenSanPham
-                                            </h6>
-                                        </a>
-
-                                        <div class="mt-auto">
-                                            <button class="btn btn-red w-100 rounded-pill fw-bold text-white py-2 btn-add-cart-float"
-                                                    data-id="@item.MaSanPham"
-                                                    data-title="@item.TenSanPham"
-                                                    data-image="@imgSrc"
-                                                    data-price="@item.GiaDaGiam">
-                                                @string.Format("{0:N0}", item.GiaDaGiam) VNĐ
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                    }
-                    else
-                    {
-                        <div class="col-12 text-center py-5">
-                            <p class="text-muted" style="font-size: 1.6rem;">Không tìm thấy sản phẩm phù hợp.</p>
-                        </div>
-                    }
-                </div>
+                @await Component.InvokeAsync("SearchProduct", new {
+                                searchString = currentSearch,
+                                categoryId = Model.ActiveCategoryId,
+                                minPrice = Model.MinPrice,
+                                maxPrice = Model.MaxPrice,
+                                sortBy = currentSort
+                                })
             </div>
         </div>
     </div>

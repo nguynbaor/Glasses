@@ -58,9 +58,12 @@
             </ul>
 
             <div class="nav_items">
-                <form action="#" class="nav_form">
-                    <input type="text" class="nav_input" placeholder="search here...." />
-                    <img src="~/image/search.png" alt="" class="nav_search" />
+                <form asp-controller="Product" asp-action="Index" method="get" class="nav_form">
+                    <input type="text"
+                           name="searchString"
+                           value="@Context.Request.Query["searchString"]"
+                           class="nav_input"
+                           placeholder="Tìm kiếm..." />
                 </form>
                 <img src="~/image/heart.png" alt="" class="nav_heart" />
 

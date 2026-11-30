@@ -1,0 +1,113 @@
+﻿@model List<Glasses.Models.SanPham>
+
+@{
+    string? searchString = ViewBag.SearchString as string;
+    string defaultImg = Url.Content("~/image/default.png");
+}
+
+@if (!string.IsNullOrWhiteSpace(searchString))
+{
+    <div class="alert bg-white border shadow-sm d-flex flex-wrap justify-content-between align-items-center mb-4 p-3" style="font-size: 1.45rem;">
+        <div>
+            Kết quả tìm kiếm cho từ khóa:
+            <strong style="color: #db4444;">"@searchString"</strong>
+            <span class="text-secondary ms-2">(Tìm thấy <strong>@Model.Count</strong> sản phẩm)</span>
+        </div>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-sm btn-outline-danger px-3 py-1" style="font-size: 1.35rem;">
+            ✕ Xóa tìm kiếm
+        </a>
+    </div>
+}
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 product-grid">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            string imgSrc = string.IsNullOrEmpty(item.HinhAnh)
+            ? defaultImg
+            : (item.HinhAnh.StartsWith("http") ? item.HinhAnh : Url.Content("~/image/items/" + item.HinhAnh));
+
+            int discountPercent = 0;
+            if (item.Gia > item.GiaDaGiam && item.Gia > 0)
+            {
+                discountPercent = (int)Math.Round((1 - (item.GiaDaGiam / item.Gia)) * 100);
+            }
+
+            <div class="col product-item">
+                <div class="card h-100 border-0 shadow-sm text-center product-card float-hover p-3 position-relative">
+                    @if (discountPercent > 0)
+                    {
+                        <span class="badge position-absolute top-0 start-0 m-3 px-2 py-1"
+                              style="background-color: #db4444; font-size: 1.2rem; z-index: 2;">
+                            -@discountPercent%
+                        </span>
+                    }
+
+                    <!-- chuyển sang trang Chi tiết sản phẩm -->
+                    <a asp-controller="Product"
+                       asp-action="Details"
+                       asp-route-id="@item.MaSanPham"
+                       class="text-decoration-none d-block">
+                        <div class="product-img-box p-3 d-flex align-items-center justify-content-center"
+                             style="height: 220px; background-color: #f9f9f9; border-radius: 8px;">
+                            <img src="@imgSrc"
+                                 class="card-img-top img-fluid product-img-float"
+                                 alt="@item.TenSanPham"
+                                 onerror="this.onerror=null; this.src='@defaultImg';"
+                                 style="max-height: 190px; object-fit: contain;" />
+                        </div>
+                    </a>
+
+                    <!-- Hiển thị Thương hiệu & Danh mục -->
+                    <div class="mt-3 mb-1 text-muted text-uppercase" style="font-size: 1.15rem; letter-spacing: 0.03rem;">
+                        @(item.ThuongHieu?.TenThuongHieu ?? "Eyewear") • @(item.DanhMuc?.TenDanhMuc ?? "Kính mắt")
+                    </div>
+
+                    <div class="card-body p-2 d-flex flex-column justify-content-between">
+                        <a asp-controller="Product"
+                           asp-action="Details"
+                           asp-route-id="@item.MaSanPham"
+                           class="product-title-link text-decoration-none">
+                            <h6 class="card-title text-uppercase fw-bold mb-2">
+                                @item.TenSanPham
+                            </h6>
+                        </a>
+
+                        <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                            <span class="fw-bold" style="color: #db4444; font-size: 1.55rem;">
+                                @item.GiaDaGiam.ToString("N0")đ
+                            </span>
+                            @if (item.Gia > item.GiaDaGiam)
+                            {
+                                <del class="text-secondary" style="font-size: 1.3rem;">
+                                    @item.Gia.ToString("N0")đ
+                                </del>
+                            }
+                        </div>
+
+                        <div class="mt-auto">
+                            <a asp-controller="Product"
+                               asp-action="Details"
+                               asp-route-id="@item.MaSanPham"
+                               class="btn btn-red w-100 rounded-pill fw-bold text-white py-2">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12 text-center bg-white rounded shadow-sm py-5">
+            <p class="text-muted mb-3" style="font-size: 1.6rem;">
+                Không tìm thấy sản phẩm nào phù hợp với từ khóa <strong>"@searchString"</strong>.
+            </p>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-red text-white px-4 py-2 rounded-pill">
+                Xem tất cả sản phẩm
+            </a>
+        </div>
+    }
+</div>
