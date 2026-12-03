@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Glasses.Models.SanPham>
+@model IEnumerable<Glasses.Models.SanPham>
 
 @{
     ViewData["Title"] = "Sản phẩm hiện có";
@@ -7,6 +7,7 @@
 }
 
 <div class="main-content-wrap">
+    @if(TempData["Error"]!=null){<div class="alert alert-danger">@TempData["Error"]</div>}
 
     <!-- Tiêu đề trang -->
     <div class="flex items-center flex-wrap justify-between gap20 mb-27">
@@ -128,9 +129,7 @@
                                             <a href="/Admin/Product/Edit/@item.MaSanPham" title="Chỉnh sửa">
                                                 <i class="icon-edit-3"></i>
                                             </a>
-                                            <a href="/Admin/Product/Delete/@item.MaSanPham" title="Xóa sản phẩm" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
-                                                <i class="icon-trash-2"></i>
-                                            </a>
+                                            <form method="post" action="/Admin/Product/Delete" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');" style="display:inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@item.MaSanPham"/><button type="submit" title="Xóa sản phẩm" style="border:0;background:none"><i class="icon-trash-2"></i></button></form>
                                         </div>
                                     </td>
                                 </tr>

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Glasses.Models
@@ -25,5 +25,8 @@ namespace Glasses.Models
 
         [ForeignKey("MaDonHang")]
         public virtual DonHang? DonHang { get; set; }
+
+        [ForeignKey("MaBienThe")]
+        public virtual BienThe? BienThe { get; set; }
     }
 }

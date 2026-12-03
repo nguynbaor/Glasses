@@ -1,4 +1,4 @@
-﻿using Glasses.Data;
+using Glasses.Data;
 using Glasses.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,19 +13,17 @@ namespace Glasses.Controllers
         {
             _context = context;
         }
+
+
         public async Task<IActionResult> Details(string id)
-            {
-                if (string.IsNullOrWhiteSpace(id))
-                    return NotFound();
-            
-                var product = await _context.SanPhams
-                    .Include(x => x.BienThes)
-                    .Include(x => x.ThuongHieu)
-                    .Include(x => x.DanhMuc)
-                    .FirstOrDefaultAsync(x => x.MaSanPham == id);
-            
-                return product == null ? NotFound() : View(product);
-            }
+        {
+            if (string.IsNullOrWhiteSpace(id)) return NotFound();
+            var product = await _context.SanPhams.Include(x => x.BienThes)
+                .Include(x => x.ThuongHieu).Include(x => x.DanhMuc)
+                .FirstOrDefaultAsync(x => x.MaSanPham == id);
+            return product == null ? NotFound() : View(product);
+        }
+
         public async Task<IActionResult> Index(string categoryId, string? mainCategory, decimal? minPrice, decimal? maxPrice, string sortBy = "default")
         {
             var query = _context.SanPhams.Include(s => s.BienThes).AsQueryable();

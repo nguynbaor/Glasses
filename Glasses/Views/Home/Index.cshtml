@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Glasses.Models.SanPham>
+@model IEnumerable<Glasses.Models.SanPham>
 
 <header class="header">
     <div class="container header_container">
@@ -37,10 +37,10 @@
                     foreach (var item in Model)
                     {
                         string imgSrc = string.IsNullOrEmpty(item.HinhAnh)
-                        ? Url.Content("~/image/items/default.png")
+                        ? Url.Content("~/Admin/images/products/default.png")
                         : (item.HinhAnh.StartsWith("http://") || item.HinhAnh.StartsWith("https://")
                         ? item.HinhAnh
-                        : Url.Content("~/image/items/" + item.HinhAnh));
+                        : Url.Content("~/Admin/images/products/" + item.HinhAnh));
 
                         <div class="swiper-slide">
                             <div class="card">
@@ -80,13 +80,7 @@
                                         <p class="card_rating_numbers">(5.0)</p>
                                     </div>
 
-                                    <button class="add_to_cart"
-                                            data-id="@item.MaSanPham"
-                                            data-title="@item.TenSanPham"
-                                            data-image="@imgSrc"
-                                            data-price="@item.GiaDaGiam">
-                                        Thêm vào giỏ
-                                    </button>
+                                    <a class="btn btn-warning text-white" href="/Product/Details/@item.MaSanPham">Xem chi tiết / Chọn phiên bản</a>
                                 </div>
                             </div>
                         </div>
@@ -187,46 +181,5 @@
 
         updateHeaderCartBadge();
 
-        document.querySelectorAll('.add_to_cart').forEach(button => {
-            button.addEventListener('click', function (e) {
-                e.preventDefault();
-
-                if (!isAuthenticated) {
-                    alert("Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng!");
-                    window.location.href = '/Account/Login';
-                    return;
-                }
-
-                const id = this.getAttribute('data-id');
-                const title = this.getAttribute('data-title');
-                const image = this.getAttribute('data-image');
-                const price = parseFloat(this.getAttribute('data-price')) || 0;
-
-                let cart = JSON.parse(localStorage.getItem('cart')) || [];
-
-                let existingIndex = cart.findIndex(item => item.id === id);
-                if (existingIndex !== -1) {
-                    cart[existingIndex].quantity += 1;
-                } else {
-                    cart.push({
-                        id: id,
-                        title: title,
-                        image: image,
-                        price: price,
-                        quantity: 1
-                    });
-                }
-
-                localStorage.setItem('cart', JSON.stringify(cart));
-
-                updateHeaderCartBadge();
-
-                if (typeof window.updateCartBadge === 'function') {
-                    window.updateCartBadge();
-                }
-
-                alert(`Đã thêm "${title}" vào giỏ hàng thành công!`);
-            });
-        });
     });
 </script>

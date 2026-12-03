@@ -1,12 +1,14 @@
-﻿using Glasses.Data;
+using Glasses.Data;
 using Glasses.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace Glasses.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "QuanLy,NhanVien")]
     public class ProductController : Controller
     {
         private readonly QuanLyBanKinhDbContext _context;
@@ -56,7 +58,10 @@ namespace Glasses.Areas.Admin.Controllers
                 if (HinhAnhFile != null && HinhAnhFile.Length > 0)
                 {
                     var fileName = Path.GetFileName(HinhAnhFile.FileName);
-                    var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Admin/images/products", fileName);
+                    var folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Admin/images/products");
+                    Directory.CreateDirectory(folder);
+                    fileName = Guid.NewGuid().ToString("N") + Path.GetExtension(fileName);
+                    var filePath = Path.Combine(folder, fileName);
 
                     using (var stream = new FileStream(filePath, FileMode.Create))
                     {
@@ -70,6 +75,8 @@ namespace Glasses.Areas.Admin.Controllers
 
                 return Redirect("/Admin/Product/ProductHienCo");
             }
+            ViewBag.DanhMucs = await _context.DanhMucs.ToListAsync();
+            ViewBag.ThuongHieus = await _context.ThuongHieus.ToListAsync();
             return View(sanPham);
         }
 
@@ -169,10 +176,81 @@ namespace Glasses.Areas.Admin.Controllers
             return View(danhSachDanhMuc);
         }
 
+
+        public async Task<IActionResult> Details(string id)
+        {
+            var product = await _context.SanPhams.Include(x => x.BienThes).Include(x => x.DanhMuc).Include(x => x.ThuongHieu).FirstOrDefaultAsync(x => x.MaSanPham == id);
+            return product == null ? NotFound() : View(product);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(string id)
+        {
+            var product = await _context.SanPhams.FindAsync(id);
+            if (product == null) return NotFound();
+            await LoadProductLists(); return View(product);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(string id, SanPham model, IFormFile? HinhAnhFile)
+        {
+            if (id != model.MaSanPham) return BadRequest();
+            ModelState.Remove("DanhMuc"); ModelState.Remove("ThuongHieu"); ModelState.Remove("BienThes");
+            if (!ModelState.IsValid) { await LoadProductLists(); return View(model); }
+            var product = await _context.SanPhams.FindAsync(id); if (product == null) return NotFound();
+            product.TenSanPham=model.TenSanPham; product.MaDanhMuc=model.MaDanhMuc; product.MaThuongHieu=model.MaThuongHieu; product.ThongTin=model.ThongTin; product.Gia=model.Gia; product.PhanTramGiam=model.PhanTramGiam; product.GiaDaGiam=model.Gia-(model.Gia*model.PhanTramGiam/100m); product.ChatLieu=model.ChatLieu;
+            if(HinhAnhFile!=null && HinhAnhFile.Length>0){var folder=Path.Combine(Directory.GetCurrentDirectory(),"wwwroot/Admin/images/products");Directory.CreateDirectory(folder);var name=Guid.NewGuid().ToString("N")+Path.GetExtension(HinhAnhFile.FileName);using var fs=new FileStream(Path.Combine(folder,name),FileMode.Create);await HinhAnhFile.CopyToAsync(fs);product.HinhAnh=name;}
+            await _context.SaveChangesAsync(); return RedirectToAction(nameof(ProductHienCo));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var product=await _context.SanPhams.Include(x=>x.BienThes).FirstOrDefaultAsync(x=>x.MaSanPham==id); if(product==null)return NotFound();
+            var variantIds=product.BienThes.Select(x=>x.MaBienThe).ToList();
+            if(await _context.ChiTietDonHangs.AnyAsync(x=>variantIds.Contains(x.MaBienThe))){TempData["Error"]="Không thể xóa sản phẩm đã phát sinh đơn hàng.";return RedirectToAction(nameof(ProductHienCo));}
+            _context.BienThes.RemoveRange(product.BienThes);_context.SanPhams.Remove(product);await _context.SaveChangesAsync();return RedirectToAction(nameof(ProductHienCo));
+        }
+
+        public async Task<IActionResult> Inventory(string? id)
+        {
+            var q=_context.BienThes.Include(x=>x.SanPham).AsQueryable(); if(!string.IsNullOrEmpty(id))q=q.Where(x=>x.MaSanPham==id);
+            return View(await q.OrderBy(x=>x.MaSanPham).ToListAsync());
+        }
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateInventory(string maBienThe,int soLuongTon)
+        {
+            if(soLuongTon<0){TempData["Error"]="Tồn kho không được âm.";return RedirectToAction(nameof(Inventory));}
+            var variant=await _context.BienThes.FindAsync(maBienThe);if(variant==null)return NotFound();variant.SoLuongTon=soLuongTon;await _context.SaveChangesAsync();return RedirectToAction(nameof(Inventory),new{id=variant.MaSanPham});
+        }
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddVariant(string maSanPham,string maBienThe,string? mauSac,int soLuongTon,IFormFile? HinhAnhFile)
+        {
+            if(soLuongTon<0 || string.IsNullOrWhiteSpace(maBienThe) || !await _context.SanPhams.AnyAsync(x=>x.MaSanPham==maSanPham) || await _context.BienThes.AnyAsync(x=>x.MaBienThe==maBienThe)){TempData["Error"]="Thông tin phiên bản không hợp lệ hoặc mã đã tồn tại.";return RedirectToAction(nameof(Inventory),new{id=maSanPham});}
+            string? image=null;if(HinhAnhFile!=null&&HinhAnhFile.Length>0){var folder=Path.Combine(Directory.GetCurrentDirectory(),"wwwroot/Admin/images/products");Directory.CreateDirectory(folder);image=Guid.NewGuid().ToString("N")+Path.GetExtension(HinhAnhFile.FileName);using var fs=new FileStream(Path.Combine(folder,image),FileMode.Create);await HinhAnhFile.CopyToAsync(fs);}
+            _context.BienThes.Add(new BienThe{MaBienThe=maBienThe,MaSanPham=maSanPham,MauSac=mauSac,SoLuongTon=soLuongTon,HinhAnh=image});await _context.SaveChangesAsync();return RedirectToAction(nameof(Inventory),new{id=maSanPham});
+        }
+
+        public async Task<IActionResult> OrderDetails(string id)
+        {
+            var order=await _context.DonHangs.Include(x=>x.ChiTietDonHangs!).ThenInclude(x=>x.BienThe!).ThenInclude(x=>x.SanPham).Include(x=>x.ChiTietDonHangs!).FirstOrDefaultAsync(x=>x.MaDonHang==id);
+            return order==null?NotFound():View(order);
+        }
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateOrderStatus(string id,string trangThai)
+        {
+            var allowed=new[]{"Chờ xác nhận","Đang xử lý","Đang giao hàng","Đã giao hàng","Đã hủy"};if(!allowed.Contains(trangThai))return BadRequest();
+            var order=await _context.DonHangs.Include(x=>x.ChiTietDonHangs).FirstOrDefaultAsync(x=>x.MaDonHang==id);if(order==null)return NotFound();
+            if(order.TrangThai=="Đã giao hàng"||order.TrangThai=="Đã hủy") {TempData["Error"]="Đơn hàng đã kết thúc, không thể thay đổi trạng thái.";return RedirectToAction(nameof(OrderHienCo));}
+            if(trangThai=="Đã hủy") {foreach(var line in order.ChiTietDonHangs??new List<ChiTietDonHang>()){var variant=await _context.BienThes.FindAsync(line.MaBienThe);if(variant!=null)variant.SoLuongTon+=line.SoLuong;}}
+            order.TrangThai=trangThai;await _context.SaveChangesAsync();return RedirectToAction(nameof(OrderHienCo));
+        }
+        private async Task LoadProductLists(){ViewBag.DanhMucs=await _context.DanhMucs.ToListAsync();ViewBag.ThuongHieus=await _context.ThuongHieus.ToListAsync();}
+
         public async Task<IActionResult> OrderHienCo(string search)
         {
             var query = _context.DonHangs
-                                .Include(d => d.ChiTietDonHangs)
+                                .Include(d => d.ChiTietDonHangs!).ThenInclude(x => x.BienThe!).ThenInclude(x => x.SanPham)
                                 .AsQueryable();
 
             if (!string.IsNullOrEmpty(search))

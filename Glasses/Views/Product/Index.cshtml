@@ -1,4 +1,4 @@
-﻿@model Glasses.Models.ViewModels.ProductListViewModel
+@model Glasses.Models.ViewModels.ProductListViewModel
 
 @{
     ViewData["Title"] = Model.CurrentCategoryName;
@@ -64,8 +64,8 @@
                         foreach (var item in Model.Products)
                         {
                             string imgSrc = string.IsNullOrEmpty(item.HinhAnh)
-                            ? Url.Content("~/image/items/default.png")
-                            : (item.HinhAnh.StartsWith("http") ? item.HinhAnh : Url.Content("~/image/items/" + item.HinhAnh));
+                            ? Url.Content("~/Admin/images/products/default.png")
+                            : (item.HinhAnh.StartsWith("http") ? item.HinhAnh : Url.Content("~/Admin/images/products/" + item.HinhAnh));
 
                             <div class="col product-item">
                                 <div class="card h-100 border-0 shadow-sm text-center product-card float-hover p-2">
@@ -85,14 +85,7 @@
                                         </h6>
 
                                         <div class="mt-auto">
-                                            <button class="btn btn-orange w-100 rounded-pill fw-bold text-white py-2 btn-add-cart-float"
-                                                    style="font-size: 1.05rem;"
-                                                    data-id="@item.MaSanPham"
-                                                    data-title="@item.TenSanPham"
-                                                    data-image="@imgSrc"
-                                                    data-price="@item.GiaDaGiam">
-                                                @string.Format("{0:N0}", item.GiaDaGiam) VNĐ
-                                            </button>
+                                            <a class="btn btn-orange w-100 rounded-pill fw-bold text-white py-2" style="font-size:1.05rem" asp-controller="Product" asp-action="Details" asp-route-id="@item.MaSanPham">Xem chi tiết - @string.Format("{0:N0}", item.GiaDaGiam) VNĐ</a>
                                         </div>
                                     </div>
                                 </div>

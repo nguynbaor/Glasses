@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Giỏ hàng";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -20,9 +20,7 @@
 
             <div class="cart_summary" style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 15px 20px; border-radius: 8px;">
                 <h4 style="margin: 0;">Tổng tiền: <span id="cartTotalPrice" style="color: #d9534f; font-weight: bold;">0₫</span></h4>
-                <button id="btnCheckout" class="btn" style="padding: 10px 25px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">
-                    Tiến hành thanh toán
-                </button>
+                <a id="btnCheckout" href="/Checkout/Index" class="btn btn-primary" style="padding:10px 25px">Tiến hành thanh toán</a>
             </div>
         </div>
     </div>
@@ -45,6 +43,7 @@
                             <a href="/" style="color: #007bff; text-decoration: underline;">Quay lại</a>
                         </div>`;
                     if (totalPriceEl) totalPriceEl.textContent = '0₫';
+                    const checkout = document.getElementById('btnCheckout'); if (checkout) { checkout.style.pointerEvents = 'none'; checkout.classList.add('disabled'); }
                     return;
                 }
 
@@ -75,6 +74,7 @@
                 container.innerHTML = html;
                 if (totalPriceEl) totalPriceEl.textContent = grandTotal.toLocaleString('vi-VN') + '₫';
 
+                const checkout = document.getElementById('btnCheckout'); if (checkout) checkout.style.pointerEvents = cart.length ? 'auto' : 'none';
                 document.querySelectorAll('.btn-remove').forEach(btn => {
                     btn.addEventListener('click', function () {
                         const idx = parseInt(this.getAttribute('data-index'));

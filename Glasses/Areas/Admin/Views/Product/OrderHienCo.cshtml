@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Glasses.Models.DonHang>
+@model IEnumerable<Glasses.Models.DonHang>
 
 @{
     ViewData["Title"] = "Đơn hàng hiện có";
@@ -45,74 +45,34 @@
         <div class="wg-table table-all-user">
             <div class="table-responsive">
                 <table class="table table-striped table-bordered">
-                    <thead>
-                        <tr>
-                            <th style="width:60px" class="text-center">STT</th>
-                            <th class="text-center">Mã đơn</th>
-                            <th class="text-center">Tên khách hàng</th>
-                            <th class="text-center">Số điện thoại</th>
-                            <th class="text-center">Tổng tiền</th>
-                            <th class="text-center">Trạng thái</th>
-                            <th class="text-center">Ngày đặt</th>
-                            <th class="text-center">Số lượng sản phẩm</th>
-                            <th class="text-center" style="width:100px">Thao tác</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>STT</th><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th><th>Ngày đặt</th><th>Số lượng</th><th>Thao tác</th></tr></thead>
                     <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td class="text-center">@(stt++)</td>
-                                    <td class="text-center fw-bold">#@item.MaDonHang</td>
-                                    <td class="text-center text-danger fw-bold">
-                                        @string.Format("{0:N0} VNĐ", item.TongTien)
-                                    </td>
-                                    <td class="text-center">
-                                        @if (item.TrangThai == "Đã giao" || item.TrangThai == "Hoàn thành")
-                                        {
-                                            <span class="badge bg-success p-2">@item.TrangThai</span>
-                                        }
-                                        else if (item.TrangThai == "Đang giao" || item.TrangThai == "Đã xác nhận")
-                                        {
-                                            <span class="badge bg-primary p-2">@item.TrangThai</span>
-                                        }
-                                        else if (item.TrangThai == "Đã hủy")
-                                        {
-                                            <span class="badge bg-danger p-2">@item.TrangThai</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-warning text-dark p-2">@(string.IsNullOrEmpty(item.TrangThai) ? "Chờ xử lý" : item.TrangThai)</span>
-                                        }
-                                    </td>
-                                    <td class="text-center">
-                                        @(item.NgayDat.HasValue? item.NgayDat.Value.ToString("dd/MM/yyyy HH:mm") : "-")
-                                    </td>
-                                    <td class="text-center">
-                                        <span class="badge bg-secondary">
-                                            @(item.ChiTietDonHangs?.Sum(c => c.SoLuong) ?? 0)
-                                        </span>
-                                    </td>
-                                    <td class="text-center">
-                                        <a href="/Admin/Product/OrderDetail/@item.MaDonHang" title="Xem chi tiết">
-                                            <div class="list-icon-function view-icon justify-content-center">
-                                                <div class="item eye">
-                                                    <i class="icon-eye"></i>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                        else
+                    @if(Model != null && Model.Any())
+                    {
+                        foreach(var item in Model)
                         {
                             <tr>
-                                <td colspan="9" class="text-center">Không tìm thấy đơn hàng nào.</td>
+                                <td>@(stt++)</td><td>@item.MaDonHang</td><td>@item.MaKhachHang</td>
+                                <td>@item.TongTien.ToString("N0") ₫</td><td>@item.TrangThai</td>
+                                <td>@item.NgayDat?.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@(item.ChiTietDonHangs?.Sum(x=>x.SoLuong) ?? 0)</td>
+                                <td>
+                                    <a class="btn btn-sm btn-info" href="/Admin/Product/OrderDetails/@item.MaDonHang">Chi tiết</a>
+                                    <form method="post" action="/Admin/Product/UpdateOrderStatus" class="mt-2">@Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.MaDonHang" />
+                                        <select name="trangThai" class="form-select form-select-sm">
+                                            <option value="Chờ xác nhận" selected="@(item.TrangThai=="Chờ xác nhận")">Chờ xác nhận</option>
+                                            <option value="Đang xử lý" selected="@(item.TrangThai=="Đang xử lý")">Đang xử lý</option>
+                                            <option value="Đang giao hàng" selected="@(item.TrangThai=="Đang giao hàng")">Đang giao hàng</option>
+                                            <option value="Đã giao hàng" selected="@(item.TrangThai=="Đã giao hàng")">Đã giao hàng</option>
+                                            <option value="Đã hủy" selected="@(item.TrangThai=="Đã hủy")">Đã hủy</option>
+                                        </select><button class="btn btn-sm btn-primary mt-1">Cập nhật</button>
+                                    </form>
+                                </td>
                             </tr>
                         }
+                    }
+                    else { <tr><td colspan="8" class="text-center">Không tìm thấy đơn hàng nào.</td></tr> }
                     </tbody>
                 </table>
             </div>

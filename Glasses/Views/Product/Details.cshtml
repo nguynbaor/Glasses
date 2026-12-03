@@ -1,1 +1,12 @@
-
+@model Glasses.Models.SanPham
+@{ ViewData["Title"] = Model.TenSanPham; }
+<div class="container py-5"><div class="row g-4">
+ <div class="col-md-5"><img id="productImage" src="@(string.IsNullOrWhiteSpace(Model.HinhAnh) ? Url.Content("~/Admin/images/products/default.png") : (Model.HinhAnh.StartsWith("http") ? Model.HinhAnh : Url.Content("~/Admin/images/products/" + Model.HinhAnh)))" class="img-fluid rounded" alt="@Model.TenSanPham" /></div>
+ <div class="col-md-7"><h2>@Model.TenSanPham</h2><p>@Model.ThongTin</p><p>Thương hiệu: @(Model.ThuongHieu?.TenThuongHieu ?? "Chưa cập nhật")</p><h4 class="text-danger">@Model.GiaDaGiam.ToString("N0") ₫</h4>
+ <label class="form-label" for="variant">Chọn màu / phiên bản</label><select id="variant" class="form-select mb-3"><option value="">-- Chọn phiên bản --</option>@foreach(var v in Model.BienThes ?? new List<Glasses.Models.BienThe>()){<option value="@v.MaBienThe" data-image="@v.HinhAnh" data-stock="@v.SoLuongTon">@v.MauSac - Còn @v.SoLuongTon</option>}</select>
+ <label class="form-label" for="quantity">Số lượng</label><input id="quantity" class="form-control mb-3" type="number" min="1" value="1" style="max-width:120px"/><button id="addCart" class="btn btn-warning text-white">Thêm vào giỏ hàng</button><a asp-controller="Home" asp-action="Cart" class="btn btn-outline-secondary ms-2">Xem giỏ hàng</a><div id="message" class="mt-3"></div>
+ </div></div></div>
+@section Scripts { <script>
+document.getElementById('variant').addEventListener('change', function(){const o=this.selectedOptions[0];if(o.dataset.image){document.getElementById('productImage').src=o.dataset.image.startsWith('http')?o.dataset.image:'/Admin/images/products/'+o.dataset.image;}});
+document.getElementById('addCart').addEventListener('click',function(){const sel=document.getElementById('variant'),opt=sel.selectedOptions[0],qty=parseInt(document.getElementById('quantity').value||'1');if(!sel.value){alert('Vui lòng chọn phiên bản');return;}if(qty<1||qty>parseInt(opt.dataset.stock)){alert('Số lượng không hợp lệ hoặc vượt tồn kho');return;}let cart=JSON.parse(localStorage.getItem('cart')||'[]');let found=cart.find(x=>x.id===sel.value);if(found)found.quantity=(found.quantity||1)+qty;else cart.push({id:sel.value,title:@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TenSanPham)),image:document.getElementById('productImage').src,price:@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GiaDaGiam)),quantity:qty});localStorage.setItem('cart',JSON.stringify(cart));if(window.updateCartBadge)window.updateCartBadge();document.getElementById('message').innerHTML='<span class="text-success">Đã thêm vào giỏ hàng.</span>';});
+</script> }

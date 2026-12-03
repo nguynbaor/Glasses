@@ -1,0 +1,5 @@
+@model Glasses.Models.ViewModels.CheckoutViewModel
+@{ViewData["Title"]="Thanh toán";}
+<div class="container py-5" style="max-width:700px"><h2>Thanh toán đơn hàng</h2><div asp-validation-summary="All" class="text-danger"></div>
+<form asp-action="Index" method="post"><input asp-for="CartJson" type="hidden" id="CartJson"/><div class="mb-3"><label class="form-label">Phương thức thanh toán</label><select asp-for="PhuongThucThanhToan" class="form-select"><option>Thanh toán khi nhận hàng</option><option>Chuyển khoản ngân hàng</option></select></div><p class="text-muted">Tổng tiền sẽ được hệ thống tính lại từ giá và tồn kho trong cơ sở dữ liệu.</p><button class="btn btn-primary" type="submit">Xác nhận đặt hàng</button><a asp-controller="Home" asp-action="Cart" class="btn btn-secondary">Quay lại giỏ hàng</a></form></div>
+@section Scripts {<script>document.getElementById('CartJson').value=localStorage.getItem('cart')||'[]';document.querySelector('form').addEventListener('submit',function(){document.getElementById('CartJson').value=localStorage.getItem('cart')||'[]';});</script>}
