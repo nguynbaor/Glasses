@@ -34,18 +34,17 @@ namespace Glasses.Controllers
 
             string maND = "ND" + DateTime.Now.Ticks.ToString()[^8..];
 
-            var NguoiDung = new NguoiDung
+            NguoiDung nguoiDung = new NguoiDung
             {
                 MaNguoiDung = maND,
                 HoVaTen = vm.HoVaTen,
                 Email = vm.Email,
                 SoDienThoai = vm.SoDienThoai,
                 MatKhau = BCrypt.Net.BCrypt.HashPassword(vm.Password),
-                PhanQuyen = 2
+                PhanQuyen = 3
             };
 
-            _db.NguoiDungs.Add(NguoiDung);
-
+            _db.NguoiDungs.Add(nguoiDung);
             _db.KhachHangs.Add(new KhachHang { MaKhachHang = maND });
 
             await _db.SaveChangesAsync();
@@ -65,40 +64,41 @@ namespace Glasses.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel vm, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid) return View(vm);
 
-            var user = await _db.NguoiDungs.FirstOrDefaultAsync(n => n.Email == vm.Email);
+            NguoiDung? user = await _db.NguoiDungs.FirstOrDefaultAsync(n => n.Email == vm.Email);
 
-            if(user == null || !BCrypt.Net.BCrypt.Verify(vm.Password, user.MatKhau))
+            if (user == null || !BCrypt.Net.BCrypt.Verify(vm.Password, user.MatKhau))
             {
                 ModelState.AddModelError("", "Email hoặc mật khẩu không đúng");
                 return View(vm);
             }
 
-            var claims = new List<Claim>
+            string roleName = GetRoleName(user.PhanQuyen);
+
+            List<Claim> claims = new List<Claim>
             {
-                new(ClaimTypes.NameIdentifier, user.MaNguoiDung),
-                new(ClaimTypes.Name, user.HoVaTen),
-                new(ClaimTypes.Email, user.Email),
-                new(ClaimTypes.Role, GetRoleName(user.PhanQuyen))
+                new Claim(ClaimTypes.NameIdentifier, user.MaNguoiDung),
+                new Claim(ClaimTypes.Name, user.HoVaTen),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, roleName)
             };
 
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
+            ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            ClaimsPrincipal principal = new ClaimsPrincipal(identity);
 
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal,
-                new AuthenticationProperties
-                {
-                    IsPersistent = vm.RememberMe,
-                    ExpiresUtc = vm.RememberMe
-                        ? DateTimeOffset.UtcNow.AddDays(7)
-                        : DateTimeOffset.UtcNow.AddHours(2)
-                });
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+            if (user.PhanQuyen == 1 || user.PhanQuyen == 2)
+            {
+                return RedirectToAction("Index", "Home", new { area = "Admin" });
+            }
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
                 return Redirect(returnUrl);
+            }
 
             return RedirectToAction("Index", "Home");
         }
@@ -111,13 +111,14 @@ namespace Glasses.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [HttpGet]
         public IActionResult AccessDenied() => View();
 
         private static string GetRoleName(int phanQuyen) => phanQuyen switch
         {
-            0 => "QuanLy",
-            1 => "NhanVien",
-            2 => "KhachHang"
+            1 => "QuanLy",
+            2 => "NhanVien",
+            _ => "KhachHang"
         };
     }
 }

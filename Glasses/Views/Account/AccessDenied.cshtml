@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Không có quyền truy cập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5 py-5 text-center">
+    <div class="mx-auto bg-white p-5 rounded shadow-sm border" style="max-width: 550px;">
+        <h1 class="fw-bold" style="font-size: 5rem; color: #db4444;">403</h1>
+        <h3 class="fw-bold text-uppercase mb-3" style="font-size: 2rem;">Truy Cập Bị Từ Chối</h3>
+        <p class="text-secondary mb-4" style="font-size: 1.5rem;">
+            Tài khoản của bạn không có quyền truy cập vào khu vực Quản trị hệ thống.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn text-white fw-bold px-4 py-2"
+           style="background-color: #db4444; font-size: 1.45rem;">
+            Quay về Trang chủ
+        </a>
+    </div>
+</div>

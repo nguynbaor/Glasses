@@ -1,5 +1,6 @@
 ﻿using Glasses.Data;
 using Glasses.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Glasses.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "QuanLy,NhanVien")]
     public class ProductController : Controller
     {
         private readonly QuanLyBanKinhDbContext _context;
