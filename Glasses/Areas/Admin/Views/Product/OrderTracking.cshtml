@@ -1,5 +1,111 @@
-﻿@{
-    ViewData["Title"] = "Đơn hàng đã xác nhận";
+﻿@model List<Glasses.Models.DonHang>
+@{
+    ViewData["Title"] = "Theo dõi vận chuyển đơn hàng";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var customers = ViewBag.Customers as Dictionary<string, Glasses.Models.NguoiDung>
+                    ?? new Dictionary<string, Glasses.Models.NguoiDung>();
+
+    int GetStep(string? status) => status switch
+    {
+        "Đã xác nhận" => 1,
+        "Đang giao" => 2,
+        "Đã giao" => 3,
+        "Hoàn thành" => 4,
+        _ => 0
+    };
 }
 
+<div class="main-content-inner">
+    <div class="main-content-wrap">
+        <div class="flex items-center flex-wrap justify-between gap20 mb-27">
+            <h3>Theo dõi tiến độ đơn hàng</h3>
+            <a asp-area="Admin" asp-controller="Product" asp-action="OrderHienCo" class="tf-button style-1">
+                Tất cả đơn hàng
+            </a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <div class="wg-box">
+            <form method="get" class="mb-20 d-flex gap-2" style="max-width: 450px;">
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm mã đơn hoặc mã khách hàng..." />
+                <button type="submit" class="btn btn-primary">Tìm</button>
+            </form>
+
+            @if (!Model.Any())
+            {
+                <p class="body-text">Chưa có đơn hàng nào trong luồng vận chuyển.</p>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var order in Model)
+                    {
+                        int step = GetStep(order.TrangThai);
+                        customers.TryGetValue(order.MaKhachHang ?? "", out var kh);
+                        int tongSoLuong = order.ChiTietDonHangs?.Sum(c => c.SoLuong) ?? 0;
+
+                        <div class="col-12">
+                            <div class="border rounded p-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            Đơn hàng <strong>#@order.MaDonHang</strong>
+                                            <span class="badge bg-primary ms-2">@order.TrangThai</span>
+                                        </h6>
+                                        <div class="text-tiny text-muted">
+                                            Khách hàng: <strong>@(kh?.HoVaTen ?? order.MaKhachHang ?? "N/A")</strong>
+                                            @(kh != null ? $" - SĐT: {kh.SoDienThoai} - Đ/c: {kh.DiaChi}" : "")
+                                        </div>
+                                        <div class="text-tiny text-muted">
+                                            Ngày đặt: @(order.NgayDat?.ToString("dd/MM/yyyy HH:mm")) | Số lượng: @tongSoLuong sp | Tổng tiền: <strong>@order.TongTien.ToString("N0") đ</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex gap-2 mt-2 mt-md-0">
+                                        @if (order.TrangThai == "Đã xác nhận")
+                                        {
+                                            <form asp-action="UpdateOrderStatus" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@order.MaDonHang" />
+                                                <input type="hidden" name="trangThai" value="Đang giao" />
+                                                <input type="hidden" name="returnTo" value="Tracking" />
+                                                <button type="submit" class="btn btn-sm btn-warning">Chuyển sang Đang giao</button>
+                                            </form>
+                                        }
+                                        else if (order.TrangThai == "Đang giao")
+                                        {
+                                            <form asp-action="UpdateOrderStatus" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@order.MaDonHang" />
+                                                <input type="hidden" name="trangThai" value="Hoàn thành" />
+                                                <input type="hidden" name="returnTo" value="Tracking" />
+                                                <button type="submit" class="btn btn-sm btn-success">Xác nhận Hoàn thành</button>
+                                            </form>
+                                        }
+                                        <a asp-action="OrderDetails" asp-route-id="@order.MaDonHang" class="btn btn-sm btn-outline-secondary">Chi tiết</a>
+                                    </div>
+                                </div>
+
+                                <!-- Thanh tiến trình 4 bước -->
+                                <div class="progress" style="height: 24px;">
+                                    <div class="progress-bar @(step >= 1 ? "bg-info" : "bg-light text-dark")" style="width: 25%">1. Đã xác nhận</div>
+                                    <div class="progress-bar @(step >= 2 ? "bg-warning text-dark" : "bg-light text-dark")" style="width: 25%">2. Đang giao</div>
+                                    <div class="progress-bar @(step >= 3 ? "bg-primary" : "bg-light text-dark")" style="width: 25%">3. Đã giao</div>
+                                    <div class="progress-bar @(step >= 4 ? "bg-success" : "bg-light text-dark")" style="width: 25%">4. Hoàn thành</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

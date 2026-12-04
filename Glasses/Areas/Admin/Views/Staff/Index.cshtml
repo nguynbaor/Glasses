@@ -1,0 +1,72 @@
+﻿@model List<Glasses.Models.NguoiDung>
+@{
+    ViewData["Title"] = "Quản lý nhân viên & quản lý";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="main-content-inner">
+    <div class="main-content-wrap">
+        <div class="flex items-center flex-wrap justify-between gap20 mb-27">
+            <h3>Danh sách nhân sự (@Model.Count)</h3>
+            <a asp-action="Create" class="tf-button style-1">+ Thêm nhân viên</a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <div class="wg-box">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Mã ND</th>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Vai trò</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><strong>@item.MaNguoiDung</strong></td>
+                                <td>@item.HoVaTen</td>
+                                <td>@item.Email</td>
+                                <td>@item.SoDienThoai</td>
+                                <td>
+                                    @if (item.PhanQuyen == 1)
+                                    {
+                                        <span class="badge bg-danger">Quản lý</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary">Nhân viên</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Edit" asp-route-id="@item.MaNguoiDung" class="btn btn-sm btn-outline-warning">Sửa</a>
+                                    @if (item.PhanQuyen == 2)
+                                    {
+                                        <form asp-action="Delete" asp-route-id="@item.MaNguoiDung" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xác nhận xóa tài khoản nhân viên này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

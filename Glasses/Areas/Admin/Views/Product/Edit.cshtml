@@ -1,0 +1,181 @@
+﻿@model Glasses.Models.SanPham
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    string defaultImg = Url.Content("~/image/default.png");
+    string productImg = string.IsNullOrWhiteSpace(Model.HinhAnh)
+        ? defaultImg
+        : (Model.HinhAnh.StartsWith("http") ? Model.HinhAnh : Url.Content("~/image/items/" + Model.HinhAnh));
+}
+
+<div class="main-content-wrap">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mb-4">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-4">@TempData["Error"]</div>
+    }
+
+    <!-- THÔNG TIN CHUNG CỦA SẢN PHẨM -->
+    <div class="wg-box mb-4">
+        <div class="row g-4 align-items-start">
+            <div class="col-md-3 text-center">
+                <img src="@productImg"
+                     alt="@Model.TenSanPham"
+                     onerror="this.onerror=null; this.src='@defaultImg';"
+                     style="width: 100%; max-width: 240px; height: 220px; object-fit: contain; border: 1px solid #eee; border-radius: 8px; padding: 10px; background: #fafafa;" />
+            </div>
+
+            <div class="col-md-9">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h3 class="mb-1">@Model.TenSanPham</h3>
+                        <span class="badge bg-secondary">Mã SP: @Model.MaSanPham</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="tf-button" asp-area="Admin" asp-controller="Product" asp-action="Edit" asp-route-id="@Model.MaSanPham">
+                            Sửa sản phẩm
+                        </a>
+                        <a class="tf-button style-1" asp-area="Admin" asp-controller="Product" asp-action="Inventory" asp-route-search="@Model.MaSanPham">
+                            Quản lý tồn kho
+                        </a>
+                        <a class="tf-button style-2" asp-area="Admin" asp-controller="Product" asp-action="ProductHienCo">
+                            Quay lại danh sách
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="fw-bold text-danger fs-4">@Model.GiaDaGiam.ToString("N0") ₫</span>
+                    @if (Model.Gia > Model.GiaDaGiam)
+                    {
+                        <del class="text-muted ms-2">@Model.Gia.ToString("N0") ₫</del>
+                        <span class="badge bg-danger ms-2">-@Model.PhanTramGiam%</span>
+                    }
+                </div>
+
+                <p class="mb-2">
+                    <strong>Danh mục:</strong> @(Model.DanhMuc?.TenDanhMuc ?? "Chưa phân loại")
+                    <span class="mx-2">|</span>
+                    <strong>Thương hiệu:</strong> @(Model.ThuongHieu?.TenThuongHieu ?? "Chưa có")
+                    <span class="mx-2">|</span>
+                    <strong>Chất liệu:</strong> @(string.IsNullOrWhiteSpace(Model.ChatLieu) ? "Đang cập nhật" : Model.ChatLieu)
+                </p>
+
+                <p class="text-muted mb-0">
+                    <strong>Mô tả:</strong> @(string.IsNullOrWhiteSpace(Model.ThongTin) ? "Chưa có mô tả chi tiết." : Model.ThongTin)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORM THÊM PHIÊN BẢN MÀU SẮC MỚI -->
+    <div class="wg-box mb-4">
+        <h4 class="mb-3">Thêm phiên bản màu sắc mới</h4>
+        <form asp-area="Admin" asp-controller="Product" asp-action="AddVariant" method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Mã phiên bản (SKU) *</label>
+                <input type="text" name="maBienThe" class="form-control" required placeholder="VD: @(Model.MaSanPham)_DEN" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Màu sắc *</label>
+                <input type="text" name="mauSac" class="form-control" required placeholder="VD: Đen nhám, Nâu đồi mồi..." />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Số lượng tồn *</label>
+                <input type="number" name="soLuongTon" class="form-control" min="0" value="10" required />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Ảnh riêng (tùy chọn)</label>
+                <input type="file" name="hinhAnhBienThe" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="tf-button w-100">Thêm phiên bản</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- BẢNG DANH SÁCH CÁC PHIÊN BẢN HIỆN CÓ -->
+    <div class="wg-box">
+        <h4 class="mb-3">Các phiên bản hiện có (@(Model.BienThes?.Count ?? 0))</h4>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 90px;">Hình ảnh</th>
+                        <th>Mã phiên bản</th>
+                        <th>Màu sắc</th>
+                        <th class="text-center">Tồn kho</th>
+                        @if (User.IsInRole("QuanLy"))
+                        {
+                            <th class="text-center" style="width: 120px;">Thao tác</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.BienThes != null && Model.BienThes.Any())
+                    {
+                        foreach (var v in Model.BienThes)
+                        {
+                            string vImg = string.IsNullOrWhiteSpace(v.HinhAnh)
+                            ? productImg
+                            : (v.HinhAnh.StartsWith("http") ? v.HinhAnh : Url.Content("~/image/items/" + v.HinhAnh));
+
+                            <tr>
+                                <td class="text-center">
+                                    <img src="@vImg"
+                                         alt="@v.MauSac"
+                                         onerror="this.onerror=null; this.src='@defaultImg';"
+                                         style="width: 55px; height: 55px; object-fit: contain; border-radius: 6px; border: 1px solid #eee;" />
+                                </td>
+                                <td class="fw-semibold">@v.MaBienThe</td>
+                                <td>@v.MauSac</td>
+                                <td class="text-center">
+                                    @if (v.SoLuongTon > 0)
+                                    {
+                                        <span class="badge bg-success">@v.SoLuongTon</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Hết hàng (0)</span>
+                                    }
+                                </td>
+                                @if (User.IsInRole("QuanLy"))
+                                {
+                                    <td class="text-center">
+                                        <form asp-area="Admin" asp-controller="Product" asp-action="DeleteVariant" method="post"
+                                              onsubmit="return confirm('Xác nhận xóa phiên bản @v.MaBienThe?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@v.MaBienThe" />
+                                            <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="@(User.IsInRole("QuanLy") ? 5 : 4)" class="text-center text-muted py-4">
+                                Sản phẩm này chưa có phiên bản màu sắc nào. Vui lòng thêm phiên bản ở khung phía trên để khách hàng có thể đặt mua.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

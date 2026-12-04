@@ -1,0 +1,55 @@
+﻿@model Glasses.Models.NguoiDung
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var orders = ViewBag.Orders as List<Glasses.Models.DonHang> ?? new List<Glasses.Models.DonHang>();
+}
+
+<div class="main-content-inner">
+    <div class="main-content-wrap">
+        <div class="flex items-center justify-between mb-27">
+            <h3>Hồ sơ khách hàng: @Model.HoVaTen</h3>
+            <a asp-action="UserIndex" class="tf-button style-1">Quay lại</a>
+        </div>
+
+        <div class="wg-box mb-30">
+            <div class="row g-3">
+                <div class="col-md-4"><strong>Mã khách hàng:</strong> @Model.MaNguoiDung</div>
+                <div class="col-md-4"><strong>Email:</strong> @Model.Email</div>
+                <div class="col-md-4"><strong>Số điện thoại:</strong> @Model.SoDienThoai</div>
+                <div class="col-12"><strong>Địa chỉ:</strong> @(Model.DiaChi ?? "Chưa cập nhật")</div>
+            </div>
+        </div>
+
+        <div class="wg-box">
+            <h5 class="mb-20">Lịch sử đơn hàng (@orders.Count)</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in orders)
+                        {
+                            <tr>
+                                <td>#@o.MaDonHang</td>
+                                <td>@(o.NgayDat?.ToString("dd/MM/yyyy HH:mm"))</td>
+                                <td>@o.TongTien.ToString("N0") đ</td>
+                                <td>@o.TrangThai</td>
+                                <td>
+                                    <a asp-controller="Product" asp-action="OrderDetails" asp-route-id="@o.MaDonHang" class="btn btn-sm btn-primary">Xem đơn</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
