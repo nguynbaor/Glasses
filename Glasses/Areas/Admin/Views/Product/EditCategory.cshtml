@@ -1,0 +1,32 @@
+﻿@model Glasses.Models.DanhMuc
+@{
+    ViewData["Title"] = "Sửa danh mục";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="main-content-wrap">
+    <div class="flex items-center flex-wrap justify-between gap20 mb-27">
+        <h3>Cập nhật danh mục</h3>
+        <a asp-action="CategoryHienCo" class="tf-button style-1">Quay lại</a>
+    </div>
+
+    <div class="wg-box" style="max-width: 600px;">
+        <form asp-action="EditCategory" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="MaDanhMuc" />
+
+            <div class="mb-3">
+                <label class="form-label">Mã danh mục</label>
+                <input type="text" class="form-control" value="@Model.MaDanhMuc" disabled />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TenDanhMuc" class="form-label">Tên danh mục *</label>
+                <input asp-for="TenDanhMuc" class="form-control" required />
+                <span asp-validation-for="TenDanhMuc" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="tf-button">Lưu thay đổi</button>
+        </form>
+    </div>
+</div>
