@@ -1,33 +1,7 @@
-﻿@using System.Security.Claims
-@{
-    string userName = User.FindFirstValue(ClaimTypes.Name) ?? "Quản trị viên";
-    string userRole = User.IsInRole("QuanLy") ? "Quản lý" : "Nhân viên";
-    string currentPath = Context.Request.Path.Value?.ToLowerInvariant() ?? "";
-
-    bool isProductMenu = currentPath.Contains("/admin/product/addproduct") ||
-                         currentPath.Contains("/admin/product/producthienco") ||
-                         currentPath.Contains("/admin/product/edit") ||
-                         currentPath.Contains("/admin/product/details") ||
-                         currentPath.Contains("/admin/product/inventory");
-
-    bool isBrandMenu = currentPath.Contains("/admin/product/addbrand") ||
-                       currentPath.Contains("/admin/product/brandhienco") ||
-                       currentPath.Contains("/admin/product/editbrand");
-
-    bool isCategoryMenu = currentPath.Contains("/admin/product/addcategory") ||
-                          currentPath.Contains("/admin/product/categoryhienco") ||
-                          currentPath.Contains("/admin/product/editcategory");
-
-    bool isOrderMenu = currentPath.Contains("/admin/product/orderhienco") ||
-                       currentPath.Contains("/admin/product/orderdetails") ||
-                       currentPath.Contains("/admin/product/ordertracking");
-
-    bool isStaffMenu = currentPath.Contains("/admin/staff");
-}
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi" lang="vi">
+﻿<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en-US" lang="en-US">
 <head>
-    <title>@ViewData["Title"] - Quản trị Cửa Hàng Kính Mắt</title>
+    <title>@ViewData["Title"] - Admin Dashboard</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -48,7 +22,7 @@
                         <a href="/Admin/Home/Index" id="site-logo-inner">
                             <img id="logo_header"
                                  alt="Glasses Logo"
-                                 src="~/Admin/images/logo/glasses.png"
+                                 src="/Admin/images/logo/glasses.png"
                                  style="max-height: 45px; width: auto; object-fit: contain; display: block !important;" />
                         </a>
                         <div class="button-show-hide">
@@ -57,153 +31,109 @@
                     </div>
                     <div class="center">
                         <div class="center-item">
-                            <div class="center-heading">Tổng Quan</div>
+                            <div class="center-heading">Trang Chủ</div>
                             <ul class="menu-list">
-                                <li class="menu-item @(currentPath == "/admin" || currentPath.Contains("/admin/home") ? "active" : "")">
-                                    <a href="/Admin/Home/Index">
-                                        <div class="icon"><i class="icon-grid"></i></div>
-                                        <div class="text">Thống Kê</div>
-                                    </a>
-                                </li>
                                 <li class="menu-item">
-                                    <a href="/Home/Index" target="_blank">
-                                        <div class="icon"><i class="icon-globe"></i></div>
-                                        <div class="text">Xem Trang Bán Hàng</div>
+                                    <a href="/Admin/Home/Index" class="">
+                                        <div class="icon"><i class="icon-grid"></i></div>
+                                        <div class="text">Thống kê</div>
                                     </a>
                                 </li>
                             </ul>
                         </div>
-
                         <div class="center-item">
-                            <div class="center-heading">Quản Lý Cửa Hàng</div>
                             <ul class="menu-list">
-                                <!-- SẢN PHẨM & TỒN KHO -->
-                                <li class="menu-item has-children @(isProductMenu ? "active" : "")">
+                                <li class="menu-item">
+                                    <a href="/Home/Index">
+                                        <div class="icon"><i class="icon-grid"></i></div>
+                                        <div class="text">Tổng quan</div>
+                                    </a>
+                                </li>
+                                <li class="menu-item has-children">
                                     <a href="javascript:void(0);" class="menu-item-button">
                                         <div class="icon"><i class="icon-shopping-cart"></i></div>
                                         <div class="text">Sản Phẩm</div>
                                     </a>
-                                    <ul class="sub-menu" style="@(isProductMenu ? "display: block;" : "")">
+                                    <ul class="sub-menu">
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/AddProduct" class="@(currentPath.Contains("/addproduct") ? "active" : "")">
+                                            <a href="/Admin/Product/AddProduct">
                                                 <div class="text">Thêm Sản Phẩm</div>
                                             </a>
                                         </li>
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/ProductHienCo" class="@(currentPath.Contains("/producthienco") ? "active" : "")">
+                                            <a href="/Admin/Product/ProductHienCo">
                                                 <div class="text">Sản Phẩm Hiện Có</div>
-                                            </a>
-                                        </li>
-                                        <li class="sub-menu-item">
-                                            <a href="/Admin/Product/Inventory" class="@(currentPath.Contains("/inventory") ? "active" : "")">
-                                                <div class="text">Quản Lý Tồn Kho</div>
                                             </a>
                                         </li>
                                     </ul>
                                 </li>
-
-                                <!-- THƯƠNG HIỆU -->
-                                <li class="menu-item has-children @(isBrandMenu ? "active" : "")">
+                                <li class="menu-item has-children">
                                     <a href="javascript:void(0);" class="menu-item-button">
                                         <div class="icon"><i class="icon-layers"></i></div>
                                         <div class="text">Thương Hiệu</div>
                                     </a>
-                                    <ul class="sub-menu" style="@(isBrandMenu ? "display: block;" : "")">
+                                    <ul class="sub-menu">
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/AddBrand" class="@(currentPath.Contains("/addbrand") ? "active" : "")">
+                                            <a href="/Admin/Product/AddBrand">
                                                 <div class="text">Thêm Thương Hiệu</div>
                                             </a>
                                         </li>
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/BrandHienCo" class="@(currentPath.Contains("/brandhienco") ? "active" : "")">
+                                            <a href="/Admin/Product/BrandHienCo">
                                                 <div class="text">Thương Hiệu Hiện Có</div>
                                             </a>
                                         </li>
                                     </ul>
                                 </li>
-
-                                <!-- DANH MỤC -->
-                                <li class="menu-item has-children @(isCategoryMenu ? "active" : "")">
+                                <li class="menu-item has-children">
                                     <a href="javascript:void(0);" class="menu-item-button">
-                                        <div class="icon"><i class="icon-tag"></i></div>
+                                        <div class="icon"><i class="icon-layers"></i></div>
                                         <div class="text">Danh Mục</div>
                                     </a>
-                                    <ul class="sub-menu" style="@(isCategoryMenu ? "display: block;" : "")">
+                                    <ul class="sub-menu">
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/AddCategory" class="@(currentPath.Contains("/addcategory") ? "active" : "")">
+                                            <a href="/Admin/Product/AddCategory">
                                                 <div class="text">Thêm Danh Mục</div>
                                             </a>
                                         </li>
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/CategoryHienCo" class="@(currentPath.Contains("/categoryhienco") ? "active" : "")">
+                                            <a href="/Admin/Product/CategoryHienCo">
                                                 <div class="text">Danh Mục Hiện Có</div>
                                             </a>
                                         </li>
                                     </ul>
                                 </li>
 
-                                <!-- ĐƠN HÀNG -->
-                                @{
-                                    string orderLiClass = isOrderMenu ? "menu-item has-children active" : "menu-item has-children";
-                                    string orderSubStyle = isOrderMenu ? "display: block;" : "";
-                                    string allOrderClass = (currentPath.Contains("/orderhienco") || currentPath.Contains("/orderdetails")) ? "active" : "";
-                                    string trackingClass = currentPath.Contains("/ordertracking") ? "active" : "";
-                                }
-                                <li class="@orderLiClass">
+                                <li class="menu-item has-children">
                                     <a href="javascript:void(0);" class="menu-item-button">
                                         <div class="icon"><i class="icon-file-plus"></i></div>
                                         <div class="text">Đơn Hàng</div>
                                     </a>
-                                    <ul class="sub-menu" style="@orderSubStyle">
+                                    <ul class="sub-menu">
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/OrderHienCo" class="@allOrderClass">
-                                                <div class="text">Tất Cả Đơn Hàng</div>
+                                            <a href="/Admin/Product/OrderHienCo">
+                                                <div class="text">Đơn Hàng Hiện Có</div>
                                             </a>
                                         </li>
                                         <li class="sub-menu-item">
-                                            <a href="/Admin/Product/OrderTracking" class="@trackingClass">
-                                                <div class="text">Theo Dõi Đơn Hàng</div>
+                                            <a href="/Admin/Product/OrderTracking">
+                                                <div class="text">Đơn Hàng Đã Xác Nhận</div>
                                             </a>
                                         </li>
                                     </ul>
                                 </li>
 
-                                <!-- KHÁCH HÀNG -->
-                                <li class="menu-item @(currentPath.Contains("/admin/user") ? "active" : "")">
+                                <li class="menu-item">
                                     <a href="/Admin/User/UserIndex">
                                         <div class="icon"><i class="icon-user"></i></div>
-                                        <div class="text">Khách Hàng</div>
+                                        <div class="text">Tài Khoản</div>
                                     </a>
                                 </li>
 
-                                <!-- NHÂN SỰ (Chỉ hiển thị cho Quản lý) -->
-                                @if (User.IsInRole("QuanLy"))
-                                {
-                                    <li class="menu-item has-children @(isStaffMenu ? "active" : "")">
-                                        <a href="javascript:void(0);" class="menu-item-button">
-                                            <div class="icon"><i class="icon-users"></i></div>
-                                            <div class="text">Nhân Sự</div>
-                                        </a>
-                                        <ul class="sub-menu" style="@(isStaffMenu ? "display: block;" : "")">
-                                            <li class="sub-menu-item">
-                                                <a href="/Admin/Staff/Index" class="@(currentPath == "/admin/staff" || currentPath.Contains("/admin/staff/index") ? "active" : "")">
-                                                    <div class="text">Danh Sách Nhân Sự</div>
-                                                </a>
-                                            </li>
-                                            <li class="sub-menu-item">
-                                                <a href="/Admin/Staff/Create" class="@(currentPath.Contains("/admin/staff/create") ? "active" : "")">
-                                                    <div class="text">Cấp Tài Khoản Mới</div>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </li>
-                                }
-
-                                <!-- CÀI ĐẶT TÀI KHOẢN -->
-                                <li class="menu-item @(currentPath.Contains("/admin/setting") ? "active" : "")">
+                                <li class="menu-item">
                                     <a href="/Admin/Setting/CaiDat">
                                         <div class="icon"><i class="icon-settings"></i></div>
-                                        <div class="text">Cài Đặt Tài Khoản</div>
+                                        <div class="text">Cài Đặt</div>
                                     </a>
                                 </li>
                             </ul>
@@ -211,118 +141,126 @@
                     </div>
                 </div>
 
+
                 <!-- KHU VỰC BÊN PHẢI -->
                 <div class="section-content-right">
-                    <!-- KHU VỰC HEADER -->
+                    <!-- KHU VỰC HEADER (Thanh tìm kiếm, Thông báo, Avatar) -->
                     <div class="header-dashboard">
                         <div class="wrap">
                             <div class="header-left">
                                 <a href="/Admin/Home/Index">
                                     <img id="logo_header_mobile"
                                          alt="Glasses Logo"
-                                         src="~/Admin/images/logo/glasses.png"
+                                         src="/Admin/images/logo/glasses.png"
                                          style="max-height: 40px; width: auto; object-fit: contain; display: block !important;" />
                                 </a>
                                 <div class="button-show-hide">
                                     <i class="icon-menu-left"></i>
                                 </div>
 
-                                <!-- THANH TÌM KIẾM NHANH SẢN PHẨM -->
-                                <form asp-area="Admin" asp-controller="Product" asp-action="ProductHienCo" method="get" class="form-search flex-grow">
+                                <form class="form-search flex-grow">
                                     <fieldset class="name">
-                                        <input type="text"
-                                               placeholder="Tìm nhanh mã hoặc tên kính..."
-                                               class="show-search"
-                                               name="search"
-                                               tabindex="2"
-                                               value="@Context.Request.Query["search"]" />
+                                        <input type="text" placeholder="Tìm kiếm" class="show-search" name="name"
+                                               tabindex="2" value="" aria-required="true" required="">
                                     </fieldset>
                                     <div class="button-submit">
-                                        <button type="submit"><i class="icon-search"></i></button>
+                                        <button class="" type="submit"><i class="icon-search"></i></button>
+                                    </div>
+                                    <div class="box-content-search" id="box-content-search">
+                                        <ul class="mb-24">
+                                            <li class="mb-14">
+                                                <div class="body-title">Sản phẩm bán chạy</div>
+                                            </li>
+                                            <li class="mb-14">
+                                                <div class="divider"></div>
+                                            </li>
+                                            <li>
+                                                <ul>
+                                                    <li class="product-item gap14 mb-10">
+                                                        <div class="image no-bg">
+                                                            <img src="~/Admin/images/products/17.png" alt="">
+                                                        </div>
+                                                        <div class="flex items-center justify-between gap20 flex-grow">
+                                                            <div class="name">
+                                                                <a href="#" class="body-text">Kính mát dáng chữ nhật Freya</a>
+                                                            </div>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                        </ul>
                                     </div>
                                 </form>
-                            </div>
 
+                            </div>
                             <div class="header-grid">
-                                <!-- LỐI TẮT XỬ LÝ NHANH -->
+
                                 <div class="popup-wrap message type-header">
                                     <div class="dropdown">
                                         <button class="btn btn-secondary dropdown-toggle" type="button"
                                                 id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
                                             <span class="header-item">
+                                                <span class="text-tiny">1</span>
                                                 <i class="icon-bell"></i>
                                             </span>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end has-content"
                                             aria-labelledby="dropdownMenuButton2">
                                             <li>
-                                                <h6>Truy cập nhanh</h6>
+                                                <h6>Thông báo</h6>
                                             </li>
                                             <li>
-                                                <a href="/Admin/Product/OrderHienCo?status=Chờ xác nhận" class="message-item item-1 text-decoration-none">
+                                                <div class="message-item item-1">
                                                     <div class="image">
-                                                        <i class="icon-file-plus"></i>
+                                                        <i class="icon-noti-1"></i>
                                                     </div>
                                                     <div>
-                                                        <div class="body-title-2">Đơn hàng chờ xác nhận</div>
-                                                        <div class="text-tiny">Kiểm tra và duyệt các đơn đặt mới.</div>
+                                                        <div class="body-title-2">Có ưu đãi giảm giá</div>
+                                                        <div class="text-tiny">Khám phá các chương trình ưu đãi dành cho bạn.</div>
                                                     </div>
-                                                </a>
+                                                </div>
                                             </li>
-                                            <li>
-                                                <a href="/Admin/Product/Inventory" class="message-item item-2 text-decoration-none">
-                                                    <div class="image">
-                                                        <i class="icon-layers"></i>
-                                                    </div>
-                                                    <div>
-                                                        <div class="body-title-2">Kiểm tra tồn kho</div>
-                                                        <div class="text-tiny">Cập nhật số lượng từng phiên bản màu.</div>
-                                                    </div>
-                                                </a>
-                                            </li>
+                                            <li><a href="#" class="tf-button w-full">Xem tất cả</a></li>
                                         </ul>
                                     </div>
                                 </div>
 
-                                <!-- THÔNG TIN TÀI KHOẢN ĐANG ĐĂNG NHẬP -->
                                 <div class="popup-wrap user type-header">
                                     <div class="dropdown">
                                         <button class="btn btn-secondary dropdown-toggle" type="button"
                                                 id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-expanded="false">
                                             <span class="header-user wg-user">
                                                 <span class="image">
-                                                    <img src="~/Admin/images/avatar/user-1.png" alt="@userName">
+                                                    <img src="~/Admin/images/avatar/user-1.png" alt="">
                                                 </span>
-                                                <span class="flex flex-column text-start">
-                                                    <span class="body-title mb-2">@userName</span>
-                                                    <span class="text-tiny">@userRole</span>
+                                                <span class="flex flex-column">
+                                                    <span class="body-title mb-2">Gia Bảo</span>
+                                                    <span class="text-tiny">Admin</span>
                                                 </span>
                                             </span>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end has-content"
                                             aria-labelledby="dropdownMenuButton3">
                                             <li>
-                                                <a href="/Admin/Setting/CaiDat" class="user-item">
+                                                <a href="#" class="user-item">
                                                     <div class="icon">
                                                         <i class="icon-user"></i>
                                                     </div>
-                                                    <div class="body-title-2">Thông tin tài khoản</div>
+                                                    <div class="body-title-2">Tài khoản</div>
                                                 </a>
                                             </li>
                                             <li>
-                                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                                                    @Html.AntiForgeryToken()
-                                                    <button type="submit" class="user-item w-100 border-0 bg-transparent text-start">
-                                                        <div class="icon">
-                                                            <i class="icon-log-out"></i>
-                                                        </div>
-                                                        <div class="body-title-2">Đăng xuất</div>
-                                                    </button>
-                                                </form>
+                                                <a href="/Admin/Home/Index" class="user-item">
+                                                    <div class="icon">
+                                                        <i class="icon-log-out"></i>
+                                                    </div>
+                                                    <div class="body-title-2">Đăng xuất</div>
+                                                </a>
                                             </li>
                                         </ul>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                     </div>

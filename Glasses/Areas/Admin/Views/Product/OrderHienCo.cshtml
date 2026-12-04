@@ -1,160 +1,128 @@
-﻿@model List<Glasses.Models.DonHang>
+﻿@model IEnumerable<Glasses.Models.DonHang>
+
 @{
-    ViewData["Title"] = "Quản lý đơn hàng";
+    ViewData["Title"] = "Đơn hàng hiện có";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
-
-    var customerMap = ViewBag.CustomerMap as Dictionary<string, Glasses.Models.NguoiDung>
-                      ?? new Dictionary<string, Glasses.Models.NguoiDung>();
-    string currentStatus = ViewBag.Status as string ?? "";
-
-    string NormalizeStatus(string? st) =>
-        string.IsNullOrWhiteSpace(st) || st == "Chờ xử lý" ? "Chờ xác nhận" : st;
-
-    string GetBadgeClass(string status) => status switch
-    {
-        "Chờ xác nhận" => "bg-warning text-dark",
-        "Đã xác nhận" => "bg-info text-dark",
-        "Đang giao" => "bg-primary",
-        "Đã giao" => "bg-success",
-        "Hoàn thành" => "bg-success",
-        "Đã hủy" => "bg-danger",
-        _ => "bg-secondary"
-    };
+    int stt = 1;
 }
 
 <div class="main-content-wrap">
+    <!-- Tiêu đề & Breadcrumb -->
     <div class="flex items-center flex-wrap justify-between gap20 mb-27">
-        <h3>Danh sách đơn hàng (@Model.Count)</h3>
-        <a asp-area="Admin" asp-controller="Product" asp-action="OrderTracking" class="tf-button style-1">
-            Theo dõi vận chuyển
-        </a>
+        <h3>Quản lý đơn hàng</h3>
+        <ul class="breadcrumbs flex items-center flex-wrap justify-start gap10">
+            <li>
+                <a href="/Admin/Home/Index">
+                    <div class="text-tiny">Tổng quan</div>
+                </a>
+            </li>
+            <li>
+                <i class="icon-chevron-right"></i>
+            </li>
+            <li>
+                <div class="text-tiny">Đơn hàng hiện có</div>
+            </li>
+        </ul>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            @TempData["Error"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     <div class="wg-box">
-        <!-- Bộ lọc tìm kiếm & trạng thái -->
-        <form method="get" asp-action="OrderHienCo" class="row g-2 align-items-center mb-20">
-            <div class="col-md-5">
-                <input type="text"
-                       name="search"
-                       value="@ViewBag.Search"
-                       class="form-control"
-                       placeholder="Tìm mã đơn, mã KH, tên hoặc SĐT khách..." />
+        <!-- Thanh tìm kiếm -->
+        <div class="flex items-center justify-between gap10 flex-wrap">
+            <div class="wg-filter flex-grow">
+                <form class="form-search" method="get" action="/Admin/Product/OrderHienCo">
+                    <fieldset class="name">
+                        <input type="text" placeholder="Tìm theo mã đơn, tên hoặc số điện thoại..." class="" name="search"
+                               tabindex="2" value="@Context.Request.Query["search"]" aria-required="true">
+                    </fieldset>
+                    <div class="button-submit">
+                        <button class="" type="submit"><i class="icon-search"></i></button>
+                    </div>
+                </form>
             </div>
-            <div class="col-md-4">
-                <select name="status" class="form-select">
-                    <option value="">-- Tất cả trạng thái --</option>
-                    @foreach (var st in new[] { "Chờ xác nhận", "Đã xác nhận", "Đang giao", "Đã giao", "Hoàn thành", "Đã hủy" })
-                    {
-                        <option value="@st" selected="@(currentStatus == st)">@st</option>
-                    }
-                </select>
-            </div>
-            <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary px-4">Lọc</button>
-                <a asp-action="OrderHienCo" class="btn btn-outline-secondary">Đặt lại</a>
-            </div>
-        </form>
+        </div>
 
         <!-- Bảng danh sách đơn hàng -->
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th style="min-width: 130px;">Mã đơn</th>
-                        <th style="min-width: 190px;">Khách hàng</th>
-                        <th style="min-width: 145px;">Ngày đặt</th>
-                        <th class="text-center" style="width: 90px;">SL kính</th>
-                        <th class="text-end" style="min-width: 130px;">Tổng tiền</th>
-                        <th class="text-center" style="min-width: 135px;">Trạng thái</th>
-                        <th style="min-width: 240px;">Cập nhật nhanh</th>
-                        <th class="text-center" style="width: 100px;">Chi tiết</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Any())
-                    {
+        <div class="wg-table table-all-user">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead>
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">
-                                Không tìm thấy đơn hàng nào phù hợp.
-                            </td>
+                            <th style="width:60px" class="text-center">STT</th>
+                            <th class="text-center">Mã đơn</th>
+                            <th class="text-center">Tên khách hàng</th>
+                            <th class="text-center">Số điện thoại</th>
+                            <th class="text-center">Tổng tiền</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center">Ngày đặt</th>
+                            <th class="text-center">Số lượng sản phẩm</th>
+                            <th class="text-center" style="width:100px">Thao tác</th>
                         </tr>
-                    }
-                    else
-                    {
-                        @foreach (var item in Model)
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
                         {
-                            string statusText = NormalizeStatus(item.TrangThai);
-                            bool isFinal = statusText == "Đã hủy" || statusText == "Đã giao" || statusText == "Hoàn thành";
-                            int totalQty = item.ChiTietDonHangs?.Sum(c => c.SoLuong) ?? 0;
-
-                            customerMap.TryGetValue(item.MaKhachHang ?? "", out var kh);
-
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-center">@(stt++)</td>
+                                    <td class="text-center fw-bold">#@item.MaDonHang</td>
+                                    <td class="text-center text-danger fw-bold">
+                                        @string.Format("{0:N0} VNĐ", item.TongTien)
+                                    </td>
+                                    <td class="text-center">
+                                        @if (item.TrangThai == "Đã giao" || item.TrangThai == "Hoàn thành")
+                                        {
+                                            <span class="badge bg-success p-2">@item.TrangThai</span>
+                                        }
+                                        else if (item.TrangThai == "Đang giao" || item.TrangThai == "Đã xác nhận")
+                                        {
+                                            <span class="badge bg-primary p-2">@item.TrangThai</span>
+                                        }
+                                        else if (item.TrangThai == "Đã hủy")
+                                        {
+                                            <span class="badge bg-danger p-2">@item.TrangThai</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark p-2">@(string.IsNullOrEmpty(item.TrangThai) ? "Chờ xử lý" : item.TrangThai)</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @(item.NgayDat.HasValue? item.NgayDat.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary">
+                                            @(item.ChiTietDonHangs?.Sum(c => c.SoLuong) ?? 0)
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="/Admin/Product/OrderDetail/@item.MaDonHang" title="Xem chi tiết">
+                                            <div class="list-icon-function view-icon justify-content-center">
+                                                <div class="item eye">
+                                                    <i class="icon-eye"></i>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
                             <tr>
-                                <td><strong>#@item.MaDonHang</strong></td>
-                                <td>
-                                    @if (kh != null)
-                                    {
-                                        <div class="fw-semibold">@kh.HoVaTen</div>
-                                        <small class="text-muted">@kh.SoDienThoai</small>
-                                    }
-                                    else
-                                    {
-                                        <span>@(item.MaKhachHang ?? "Khách vãng lai")</span>
-                                    }
-                                </td>
-                                <td>@(item.NgayDat?.ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
-                                <td class="text-center">@totalQty</td>
-                                <td class="text-end fw-semibold text-danger">@item.TongTien.ToString("N0") đ</td>
-                                <td class="text-center">
-                                    <span class="badge @GetBadgeClass(statusText) px-2 py-2">@statusText</span>
-                                </td>
-                                <td>
-                                    @if (isFinal)
-                                    {
-                                        <span class="text-muted small">Đơn đã kết thúc</span>
-                                    }
-                                    else
-                                    {
-                                        <form asp-action="UpdateOrderStatus" method="post" class="d-flex gap-1 align-items-center">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.MaDonHang" />
-                                            <select name="trangThai" class="form-select form-select-sm">
-                                                @foreach (var st in new[] { "Chờ xác nhận", "Đã xác nhận", "Đang giao", "Đã giao", "Hoàn thành", "Đã hủy" })
-                                                {
-                                                    <option value="@st" selected="@(statusText == st)">@st</option>
-                                                }
-                                            </select>
-                                            <button type="submit" class="btn btn-sm btn-primary text-nowrap">Lưu</button>
-                                        </form>
-                                    }
-                                </td>
-                                <td class="text-center">
-                                    <a asp-action="OrderDetails"
-                                       asp-route-id="@item.MaDonHang"
-                                       class="btn btn-sm btn-outline-dark text-nowrap">
-                                        Xem
-                                    </a>
-                                </td>
+                                <td colspan="9" class="text-center">Không tìm thấy đơn hàng nào.</td>
                             </tr>
                         }
-                    }
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="flex items-center justify-between flex-wrap gap10 wgp-pagination">
+            <div class="text-tiny">
+                Hiển thị @(Model?.Count() ?? 0) đơn hàng
+            </div>
         </div>
     </div>
 </div>

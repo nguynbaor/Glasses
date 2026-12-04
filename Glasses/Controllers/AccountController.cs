@@ -1,18 +1,17 @@
-﻿using Glasses.Data;
-using Glasses.Models;
-using Glasses.Models.ViewModels;
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using Glasses.Data;
+using Glasses.Models.ViewModels;
+using Glasses.Models;
 
 namespace Glasses.Controllers
 {
     public class AccountController : Controller
     {
         private readonly QuanLyBanKinhDbContext _db;
-
         public AccountController(QuanLyBanKinhDbContext db) => _db = db;
 
         [HttpGet]
@@ -27,9 +26,7 @@ namespace Glasses.Controllers
         {
             if (!ModelState.IsValid) return View(vm);
 
-            string normalizedEmail = vm.Email.Trim();
-
-            if (await _db.NguoiDungs.AnyAsync(n => n.Email.ToLower() == normalizedEmail.ToLower()))
+            if (await _db.NguoiDungs.AnyAsync(n => n.Email == vm.Email))
             {
                 ModelState.AddModelError(nameof(vm.Email), "Email này đã được sử dụng");
                 return View(vm);
@@ -40,9 +37,9 @@ namespace Glasses.Controllers
             NguoiDung nguoiDung = new NguoiDung
             {
                 MaNguoiDung = maND,
-                HoVaTen = vm.HoVaTen.Trim(),
-                Email = normalizedEmail,
-                SoDienThoai = vm.SoDienThoai.Trim(),
+                HoVaTen = vm.HoVaTen,
+                Email = vm.Email,
+                SoDienThoai = vm.SoDienThoai,
                 MatKhau = BCrypt.Net.BCrypt.HashPassword(vm.Password),
                 PhanQuyen = 3
             };
@@ -67,11 +64,10 @@ namespace Glasses.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel vm, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid) return View(vm);
 
-            string normalizedEmail = vm.Email.Trim();
-            NguoiDung? user = await _db.NguoiDungs
-                .FirstOrDefaultAsync(n => n.Email.ToLower() == normalizedEmail.ToLower());
+            NguoiDung? user = await _db.NguoiDungs.FirstOrDefaultAsync(n => n.Email == vm.Email);
 
             if (user == null || !BCrypt.Net.BCrypt.Verify(vm.Password, user.MatKhau))
             {
@@ -92,22 +88,17 @@ namespace Glasses.Controllers
             ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             ClaimsPrincipal principal = new ClaimsPrincipal(identity);
 
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal,
-                new AuthenticationProperties
-                {
-                    IsPersistent = vm.RememberMe,
-                    ExpiresUtc = vm.RememberMe
-                        ? DateTimeOffset.UtcNow.AddDays(7)
-                        : DateTimeOffset.UtcNow.AddHours(2)
-                });
-
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                return Redirect(returnUrl);
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
             if (user.PhanQuyen == 1 || user.PhanQuyen == 2)
+            {
                 return RedirectToAction("Index", "Home", new { area = "Admin" });
+            }
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
 
             return RedirectToAction("Index", "Home");
         }
@@ -117,9 +108,10 @@ namespace Glasses.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction("Index", "Home");
         }
 
+        [HttpGet]
         public IActionResult AccessDenied() => View();
 
         private static string GetRoleName(int phanQuyen) => phanQuyen switch

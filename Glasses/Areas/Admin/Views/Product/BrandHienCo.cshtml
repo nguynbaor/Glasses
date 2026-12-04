@@ -12,7 +12,7 @@
         <h3>Thương hiệu hiện có</h3>
         <ul class="breadcrumbs flex items-center flex-wrap justify-start gap10">
             <li>
-                <a asp-area="Admin" asp-controller="Home" asp-action="Index">
+                <a href="/Admin/Home/Index">
                     <div class="text-tiny">Tổng quan</div>
                 </a>
             </li>
@@ -25,36 +25,21 @@
         </ul>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show mb-20" role="alert">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-20" role="alert">
-            @TempData["Error"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     <!-- Khối tìm kiếm & Nút thêm mới -->
     <div class="wg-box">
         <div class="flex items-center justify-between gap10 flex-wrap">
             <div class="wg-filter flex-grow">
-                <form class="form-search" method="get" asp-area="Admin" asp-controller="Product" asp-action="BrandHienCo">
+                <form class="form-search" method="get" action="/Admin/Product/BrandHienCo">
                     <fieldset class="name">
-                        <input type="text" placeholder="Tìm kiếm mã hoặc tên thương hiệu..." name="search"
-                               tabindex="2" value="@ViewBag.Search">
+                        <input type="text" placeholder="Tìm kiếm thương hiệu..." class="" name="search"
+                               tabindex="2" value="" aria-required="true">
                     </fieldset>
                     <div class="button-submit">
-                        <button type="submit"><i class="icon-search"></i></button>
+                        <button class="" type="submit"><i class="icon-search"></i></button>
                     </div>
                 </form>
             </div>
-            <a class="tf-button style-1 w208" asp-area="Admin" asp-controller="Product" asp-action="AddBrand">
+            <a class="tf-button style-1 w208" href="/Admin/Product/AddBrand">
                 <i class="icon-plus"></i>Thêm thương hiệu
             </a>
         </div>
@@ -62,14 +47,14 @@
         <!-- Bảng danh sách thương hiệu -->
         <div class="wg-table table-all-user">
             <div class="table-responsive">
-                <table class="table table-striped table-bordered align-middle">
+                <table class="table table-striped table-bordered">
                     <thead>
                         <tr>
-                            <th style="width: 70px;">STT</th>
+                            <th>STT</th>
                             <th>Mã TH</th>
                             <th>Tên thương hiệu</th>
-                            <th class="text-center">Số sản phẩm</th>
-                            <th style="width: 130px;">Thao tác</th>
+                            <th>Số sản phẩm</th>
+                            <th>Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,36 +64,31 @@
                             {
                                 <tr>
                                     <td>@(stt++)</td>
-                                    <td><strong>@item.MaThuongHieu</strong></td>
+                                    <td>@item.MaThuongHieu</td>
                                     <td class="pname">
                                         <div class="name">
-                                            <a asp-area="Admin" asp-controller="Product" asp-action="EditBrand" asp-route-id="@item.MaThuongHieu" class="body-title-2">
-                                                @item.TenThuongHieu
-                                            </a>
+                                            <a href="#" class="body-title-2">@item.TenThuongHieu</a>
                                         </div>
                                     </td>
-                                    <td class="text-center">
-                                        <span class="badge bg-info text-dark">
+                                    <td>
+                                        <span class="badge bg-info">
                                             @(item.SanPhams?.Count ?? 0)
                                         </span>
                                     </td>
                                     <td>
                                         <div class="list-icon-function">
-                                            <a asp-area="Admin" asp-controller="Product" asp-action="EditBrand" asp-route-id="@item.MaThuongHieu" title="Chỉnh sửa">
+                                            <a href="/Admin/Product/EditBrand/@item.MaThuongHieu" title="Chỉnh sửa">
                                                 <div class="item edit">
                                                     <i class="icon-edit-3"></i>
                                                 </div>
                                             </a>
-                                            <form asp-area="Admin" asp-controller="Product" asp-action="DeleteBrand" asp-route-id="@item.MaThuongHieu"
-                                                  method="post" class="d-inline m-0"
-                                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa thương hiệu @item.TenThuongHieu?');">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" title="Xóa" class="border-0 bg-transparent p-0">
-                                                    <div class="item text-danger delete">
-                                                        <i class="icon-trash-2"></i>
-                                                    </div>
-                                                </button>
-                                            </form>
+                                            <a href="/Admin/Product/DeleteBrand/@item.MaThuongHieu"
+                                               title="Xóa"
+                                               onclick="return confirm('Bạn có chắc chắn muốn xóa thương hiệu này?');">
+                                                <div class="item text-danger delete">
+                                                    <i class="icon-trash-2"></i>
+                                                </div>
+                                            </a>
                                         </div>
                                     </td>
                                 </tr>
@@ -117,7 +97,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="5" class="text-center py-4">Chưa có dữ liệu thương hiệu.</td>
+                                <td colspan="5" class="text-center">Chưa có dữ liệu thương hiệu.</td>
                             </tr>
                         }
                     </tbody>
