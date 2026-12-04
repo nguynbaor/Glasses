@@ -22,7 +22,6 @@ jobs:
         run: |
           dotnet restore ./Glasses/Glasses.csproj
           dotnet publish ./Glasses/Glasses.csproj -c Release -o ./publish
-
       - name: 4. Upload lên Somee qua FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
