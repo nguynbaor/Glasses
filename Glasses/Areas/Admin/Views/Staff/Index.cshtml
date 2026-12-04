@@ -1,0 +1,243 @@
+﻿@model IEnumerable<Glasses.Models.NguoiDung>
+
+@{
+    ViewData["Title"] = "Quản lý nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .staff-page {
+        padding: 25px;
+        background: #f5f7fb;
+        min-height: 100vh;
+    }
+
+    .staff-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+        .staff-header h2 {
+            font-weight: 700;
+            color: #263445;
+        }
+
+        .staff-header p {
+            color: #8993a4;
+            margin-bottom: 0;
+        }
+
+    .staff-card {
+        background: white;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    }
+
+    .staff-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .staff-table th {
+            background: #f4f6fa;
+            color: #566174;
+            padding: 15px;
+            white-space: nowrap;
+        }
+
+        .staff-table td {
+            padding: 15px;
+            border-bottom: 1px solid #edf0f4;
+            vertical-align: middle;
+        }
+
+        .staff-table tr:hover {
+            background: #fafbfe;
+        }
+
+    .staff-avatar {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #e8f0ff;
+        color: #3474c7;
+        border-radius: 50%;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .staff-role {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .role-manager {
+        background: #fff1d6;
+        color: #b7791f;
+    }
+
+    .role-staff {
+        background: #e8f1ff;
+        color: #3474c7;
+    }
+
+    .staff-empty {
+        text-align: center;
+        padding: 30px !important;
+        color: #8993a4;
+    }
+
+    @@media(max-width: 768px) {
+        .staff-card {
+            overflow-x: auto;
+        }
+
+        .staff-table {
+            min-width: 750px;
+        }
+    }
+</style>
+
+<div class="staff-page">
+
+    <div class="staff-header">
+        <div>
+            <h2>Quản lý tài khoản nhân viên</h2>
+            <p>Quản lý tài khoản nhân viên và quản lý hệ thống</p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Staff"
+           asp-action="Create"
+           class="btn btn-primary">
+            <i class="fas fa-user-plus"></i>
+            Thêm tài khoản
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="staff-card">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h5>Danh sách tài khoản</h5>
+            <span class="badge bg-primary">
+                Tổng: @Model.Count()
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="staff-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Vai trò</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @{
+                        int stt = 1;
+                    }
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@stt</td>
+
+                            <td>
+                                <span class="staff-avatar">
+                                    @(string.IsNullOrEmpty(item.HoVaTen)
+                                                                    ? "?"
+                                                                    : item.HoVaTen.Substring(0, 1).ToUpper())
+                            </span>
+                            <strong>@item.HoVaTen</strong>
+                        </td>
+
+                            <td>@item.Email</td>
+
+                            <td>@item.SoDienThoai</td>
+
+                            <td>
+                            @if (item.PhanQuyen == 1)
+                                {
+                                    <span class="staff-role role-manager">
+                                        Quản lý
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="staff-role role-staff">
+                                        Nhân viên
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (item.PhanQuyen == 2)
+                                {
+                                    <form asp-area="Admin"
+                                          asp-controller="Staff"
+                                          asp-action="Delete"
+                                          asp-route-id="@item.MaNguoiDung"
+                                          method="post"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài khoản này?');"
+                                          style="display:inline">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i>
+                                            Xóa
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Tài khoản quản lý</span>
+                                }
+                            </td>
+                        </tr>
+
+                        stt++;
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="staff-empty">
+                                Chưa có tài khoản nhân viên nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

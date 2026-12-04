@@ -1,13 +1,25 @@
-@model IEnumerable<Glasses.Models.SanPham>
+﻿@model IEnumerable<Glasses.Models.SanPham>
 
 @{
     ViewData["Title"] = "Sản phẩm hiện có";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
     int stt = 1;
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
 }
 
 <div class="main-content-wrap">
-    @if(TempData["Error"]!=null){<div class="alert alert-danger">@TempData["Error"]</div>}
 
     <!-- Tiêu đề trang -->
     <div class="flex items-center flex-wrap justify-between gap20 mb-27">
@@ -129,7 +141,20 @@
                                             <a href="/Admin/Product/Edit/@item.MaSanPham" title="Chỉnh sửa">
                                                 <i class="icon-edit-3"></i>
                                             </a>
-                                            <form method="post" action="/Admin/Product/Delete" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');" style="display:inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@item.MaSanPham"/><button type="submit" title="Xóa sản phẩm" style="border:0;background:none"><i class="icon-trash-2"></i></button></form>
+                                            <form asp-area="Admin"
+                                                  asp-controller="Product"
+                                                  asp-action="Delete"
+                                                  asp-route-id="@item.MaSanPham"
+                                                  method="post"
+                                                  style="display:inline;"
+                                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i> Xóa
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
