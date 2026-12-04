@@ -11,6 +11,49 @@
     <script src="https://unpkg.com/scrollreveal"></script>
     <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true" />
 
+    <style>
+        /* Chống cắt chữ và đảm bảo menu Admin/Staff luôn nổi trên banner */
+        .nav_admin_btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap !important;
+            max-width: none !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            padding: 6px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111;
+            background-color: #fff;
+            border: 1.5px solid #222;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+            .nav_admin_btn:hover,
+            .nav_admin_btn:focus,
+            .nav_admin_btn.show {
+                background-color: #111;
+                color: #fff;
+            }
+
+        .nav_admin_dropdown {
+            min-width: 265px;
+            z-index: 1055 !important;
+            border-radius: 8px;
+            padding: 8px 0;
+        }
+
+            .nav_admin_dropdown .dropdown-item {
+                font-size: 14px;
+                padding: 8px 16px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+    </style>
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
@@ -34,20 +77,107 @@
 
             <ul class="nav_list">
                 <li class="nav_item"><a asp-controller="Home" asp-action="Index" class="nav_link">Trang chủ</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" asp-controller="Home" asp-action="About">Giới thiệu</a>
+                <li class="nav_item">
+                    <a class="nav_link" asp-controller="Home" asp-action="About">Giới thiệu</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" asp-controller="Home" asp-action="Contact">Liên hệ</a>
+                <li class="nav_item">
+                    <a class="nav_link" asp-controller="Home" asp-action="Contact">Liên hệ</a>
                 </li>
 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <li class="nav_item">
-                        <a href="#" class="nav_link nav_user_greeting" title="@User.Identity.Name">
-                            @User.Identity.Name
-                        </a>
-                    </li>
+                    if (User.IsInRole("QuanLy") || User.IsInRole("NhanVien"))
+                    {
+                        bool isManager = User.IsInRole("QuanLy");
+                        <li class="nav_item dropdown">
+                            <button class="nav_admin_btn dropdown-toggle"
+                                    type="button"
+                                    id="storeManagementDropdown"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                <i class="bi @(isManager ? "bi-shield-lock" : "bi-person-badge")"></i>
+                                <span>@(isManager ? "Quản lý cửa hàng" : "Nhân viên cửa hàng")</span>
+                            </button>
+
+                            <ul class="dropdown-menu shadow border-0 nav_admin_dropdown" aria-labelledby="storeManagementDropdown">
+                                <li>
+                                    <h6 class="dropdown-header text-uppercase fw-bold text-dark">
+                                        Khu vực Staff (Tác vụ vận hành)
+                                    </h6>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="Product" asp-action="OrderHienCo">
+                                        <i class="bi bi-receipt"></i> Quản lý đơn hàng
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="Product" asp-action="OrderTracking">
+                                        <i class="bi bi-truck"></i> Theo dõi đơn hàng
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="Product" asp-action="ProductHienCo">
+                                        <i class="bi bi-eyeglasses"></i> Danh sách sản phẩm
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="Product" asp-action="Inventory">
+                                        <i class="bi bi-box-seam"></i> Quản lý tồn kho
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="User" asp-action="UserIndex">
+                                        <i class="bi bi-people"></i> Danh sách khách hàng
+                                    </a>
+                                </li>
+
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <h6 class="dropdown-header text-uppercase fw-bold text-primary">
+                                        Khu vực Admin (Quản trị)
+                                    </h6>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item fw-semibold text-primary" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                                        <i class="bi bi-speedometer2"></i> Trang tổng quan Admin
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="Product" asp-action="CategoryHienCo">
+                                        <i class="bi bi-tags"></i> Quản lý danh mục
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="Product" asp-action="BrandHienCo">
+                                        <i class="bi bi-award"></i> Quản lý thương hiệu
+                                    </a>
+                                </li>
+
+                                @if (isManager)
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-semibold text-danger" asp-area="Admin" asp-controller="Staff" asp-action="Index">
+                                            <i class="bi bi-person-gear"></i> Quản lý nhân sự (Staff)
+                                        </a>
+                                    </li>
+                                }
+
+                                <li>
+                                    <a class="dropdown-item" asp-area="Admin" asp-controller="Setting" asp-action="CaiDat">
+                                        <i class="bi bi-gear"></i> Cài đặt tài khoản
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav_item">
+                            <a asp-controller="Account" asp-action="Profile" class="nav_link nav_user_greeting" title="@User.Identity.Name">
+                                @User.Identity.Name
+                            </a>
+                        </li>
+                    }
                 }
                 else
                 {
@@ -67,10 +197,10 @@
                 </form>
                 <img src="~/image/heart.png" alt="" class="nav_heart" />
 
-                @if (User.Identity?.IsAuthenticated == true)
+                @if (User.IsInRole("KhachHang"))
                 {
                     <a asp-controller="Home" asp-action="Cart" style="position: relative; display: inline-block;">
-                        <img src="~/image/cart.png" alt="" class="nav_cart" style="display: block;" />
+                        <img src="~/image/cart.png" alt="Giỏ hàng" class="nav_cart" style="display: block;" />
                         <span class="header_cart_count" style="display: none; position: absolute; top: -5px; right: -10px; background-color: #e74c3c; color: white; border-radius: 50px; padding: 2px 6px; font-size: 11px; font-weight: bold; line-height: 1; z-index: 10;">0</span>
                     </a>
                 }
@@ -102,18 +232,51 @@
     <nav class="mobile_nav mobile_nav_hide">
         <ul class="mobile_nav_list">
             <li class="mobile_nav_item"><a asp-controller="Home" asp-action="Index" class="mobile_nav_link">Trang chủ</a></li>
-            <li class="mobile_nav-item">
+            <li class="mobile_nav_item">
                 <a class="mobile_nav_link" asp-controller="Home" asp-action="About">Giới thiệu</a>
             </li>
-            <li class="mobile_nav-item">
+            <li class="mobile_nav_item">
                 <a class="mobile_nav_link" asp-controller="Home" asp-action="Contact">Liên hệ</a>
             </li>
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <li class="mobile_nav_item">
-                    <span class="mobile_nav_link">@User.Identity.Name</span>
-                </li>
-                <li class="mobile_nav_item"><a asp-controller="Home" asp-action="Cart" class="mobile_nav_link">Giỏ hàng</a></li>
+                if (User.IsInRole("QuanLy") || User.IsInRole("NhanVien"))
+                {
+                    <li class="mobile_nav_item">
+                        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="mobile_nav_link fw-bold text-primary">
+                            Trang quản trị Admin
+                        </a>
+                    </li>
+                    <li class="mobile_nav_item">
+                        <a asp-area="Admin" asp-controller="Product" asp-action="OrderHienCo" class="mobile_nav_link">
+                            Quản lý đơn hàng (Staff)
+                        </a>
+                    </li>
+                    <li class="mobile_nav_item">
+                        <a asp-area="Admin" asp-controller="Product" asp-action="Inventory" class="mobile_nav_link">
+                            Quản lý tồn kho (Staff)
+                        </a>
+                    </li>
+                    @if (User.IsInRole("QuanLy"))
+                    {
+                        <li class="mobile_nav_item">
+                            <a asp-area="Admin" asp-controller="Staff" asp-action="Index" class="mobile_nav_link text-danger">
+                                Quản lý nhân sự (Staff)
+                            </a>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="mobile_nav_item">
+                        <span class="mobile_nav_link">@User.Identity.Name</span>
+                    </li>
+                }
+
+                @if (User.IsInRole("KhachHang"))
+                {
+                    <li class="mobile_nav_item"><a asp-controller="Home" asp-action="Cart" class="mobile_nav_link">Giỏ hàng</a></li>
+                }
                 <li class="mobile_nav_item">
                     <form asp-controller="Account" asp-action="Logout" method="post" onsubmit="localStorage.removeItem('cart');">
                         @Html.AntiForgeryToken()
@@ -162,7 +325,18 @@
             <div class="footer_item">
                 <h3 class="footer_item_titl">Tài Khoản</h3>
                 <ul class="footer_list">
-                    <li class="li footer_list_item"><a asp-controller="Account" asp-action="Profile">Trang cá nhân</a></li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (User.IsInRole("QuanLy") || User.IsInRole("NhanVien"))
+                        {
+                            <li class="li footer_list_item"><a asp-area="Admin" asp-controller="Setting" asp-action="CaiDat">Cài đặt quản trị</a></li>
+                        }
+                        else
+                        {
+                            <li class="li footer_list_item"><a asp-controller="Account" asp-action="Profile">Trang cá nhân</a></li>
+                            <li class="li footer_list_item"><a asp-controller="Home" asp-action="Cart">Giỏ hàng</a></li>
+                        }
+                    }
 
                     @if (User.Identity?.IsAuthenticated != true)
                     {
@@ -205,6 +379,7 @@
     </footer>
 
     <!-- ==================== SCRIPTS ==================== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
     <script src="~/js/app.js"></script>
 

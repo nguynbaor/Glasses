@@ -1,0 +1,60 @@
+﻿@model Glasses.Models.NguoiDung
+@{
+    ViewData["Title"] = "Sửa tài khoản nhân sự";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="main-content-inner">
+    <div class="main-content-wrap">
+        <div class="flex items-center justify-between mb-27">
+            <h3>Cập nhật nhân sự: @Model.HoVaTen</h3>
+            <a asp-action="Index" class="tf-button style-1">Quay lại</a>
+        </div>
+
+        <div class="wg-box" style="max-width: 650px;">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.MaNguoiDung" />
+
+                <div class="mb-3">
+                    <label class="form-label">Mã tài khoản</label>
+                    <input type="text" class="form-control" value="@Model.MaNguoiDung" disabled />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email đăng nhập</label>
+                    <input type="text" class="form-control" value="@Model.Email" disabled />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Họ và tên *</label>
+                    <input type="text" name="hoVaTen" class="form-control" value="@Model.HoVaTen" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số điện thoại</label>
+                    <input type="text" name="soDienThoai" class="form-control" value="@Model.SoDienThoai" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Địa chỉ</label>
+                    <input type="text" name="diaChi" class="form-control" value="@Model.DiaChi" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Vai trò *</label>
+                    <select name="phanQuyen" class="form-select">
+                        <option value="1" selected="@(Model.PhanQuyen == 1)">Quản lý</option>
+                        <option value="2" selected="@(Model.PhanQuyen == 2)">Nhân viên</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu mới (để trống nếu không đổi)</label>
+                    <input type="password" name="matKhauMoi" class="form-control" placeholder="Tối thiểu 6 ký tự" />
+                </div>
+
+                <button type="submit" class="tf-button">Lưu thay đổi</button>
+            </form>
+        </div>
+    </div>
+</div>
