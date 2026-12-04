@@ -12,7 +12,7 @@
         <h3>Danh mục hiện có</h3>
         <ul class="breadcrumbs flex items-center flex-wrap justify-start gap10">
             <li>
-                <a asp-area="Admin" asp-controller="Home" asp-action="Index">
+                <a href="/Admin/Home/Index">
                     <div class="text-tiny">Tổng quan</div>
                 </a>
             </li>
@@ -25,36 +25,21 @@
         </ul>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show mb-20" role="alert">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-20" role="alert">
-            @TempData["Error"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     <!-- Khối lọc & Nút thêm mới -->
     <div class="wg-box">
         <div class="flex items-center justify-between gap10 flex-wrap">
             <div class="wg-filter flex-grow">
-                <form class="form-search" method="get" asp-area="Admin" asp-controller="Product" asp-action="CategoryHienCo">
+                <form class="form-search" method="get" action="/Admin/Product/CategoryHienCo">
                     <fieldset class="name">
-                        <input type="text" placeholder="Tìm kiếm mã hoặc tên danh mục..." name="search"
-                               tabindex="2" value="@ViewBag.Search">
+                        <input type="text" placeholder="Tìm kiếm danh mục..." class="" name="search"
+                               tabindex="2" value="" aria-required="true">
                     </fieldset>
                     <div class="button-submit">
-                        <button type="submit"><i class="icon-search"></i></button>
+                        <button class="" type="submit"><i class="icon-search"></i></button>
                     </div>
                 </form>
             </div>
-            <a class="tf-button style-1 w208" asp-area="Admin" asp-controller="Product" asp-action="AddCategory">
+            <a class="tf-button style-1 w208" href="/Admin/Product/AddCategory">
                 <i class="icon-plus"></i>Thêm danh mục
             </a>
         </div>
@@ -62,14 +47,14 @@
         <!-- Bảng hiển thị danh mục -->
         <div class="wg-table table-all-user">
             <div class="table-responsive">
-                <table class="table table-striped table-bordered align-middle">
+                <table class="table table-striped table-bordered">
                     <thead>
                         <tr>
-                            <th style="width: 70px;">STT</th>
+                            <th>STT</th>
                             <th>Mã DM</th>
                             <th>Tên danh mục</th>
-                            <th class="text-center">Số sản phẩm</th>
-                            <th style="width: 130px;">Thao tác</th>
+                            <th>Số sản phẩm</th>
+                            <th>Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,36 +64,34 @@
                             {
                                 <tr>
                                     <td>@(stt++)</td>
-                                    <td><strong>@item.MaDanhMuc</strong></td>
+                                    <td>@item.MaDanhMuc</td>
+
                                     <td>
                                         <div class="name">
-                                            <a asp-area="Admin" asp-controller="Product" asp-action="EditCategory" asp-route-id="@item.MaDanhMuc" class="body-title-2">
-                                                @item.TenDanhMuc
-                                            </a>
+                                            <a href="#" class="body-title-2">@item.TenDanhMuc</a>
                                         </div>
                                     </td>
-                                    <td class="text-center">
-                                        <span class="badge bg-info text-dark">
+
+                                    <td>
+                                        <span class="badge bg-info">
                                             @(item.SanPhams?.Count ?? 0)
                                         </span>
                                     </td>
+
                                     <td>
                                         <div class="list-icon-function">
-                                            <a asp-area="Admin" asp-controller="Product" asp-action="EditCategory" asp-route-id="@item.MaDanhMuc" title="Chỉnh sửa">
+                                            <a href="/Admin/Product/EditCategory/@item.MaDanhMuc" title="Chỉnh sửa">
                                                 <div class="item edit">
                                                     <i class="icon-edit-3"></i>
                                                 </div>
                                             </a>
-                                            <form asp-area="Admin" asp-controller="Product" asp-action="DeleteCategory" asp-route-id="@item.MaDanhMuc"
-                                                  method="post" class="d-inline m-0"
-                                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục @item.TenDanhMuc?');">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" title="Xóa" class="border-0 bg-transparent p-0">
-                                                    <div class="item text-danger delete">
-                                                        <i class="icon-trash-2"></i>
-                                                    </div>
-                                                </button>
-                                            </form>
+                                            <a href="/Admin/Product/DeleteCategory/@item.MaDanhMuc"
+                                               title="Xóa"
+                                               onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này?');">
+                                                <div class="item text-danger delete">
+                                                    <i class="icon-trash-2"></i>
+                                                </div>
+                                            </a>
                                         </div>
                                     </td>
                                 </tr>
@@ -117,7 +100,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="5" class="text-center py-4">Chưa có dữ liệu danh mục.</td>
+                                <td colspan="5" class="text-center">Chưa có dữ liệu danh mục.</td>
                             </tr>
                         }
                     </tbody>

@@ -1,10 +1,9 @@
-﻿using Glasses.Data;
+﻿using System.Security.Claims;
+using Glasses.Data;
 using Glasses.Models;
 using Glasses.Models.ViewModels;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 namespace Glasses.Controllers
 {
@@ -30,7 +29,6 @@ namespace Glasses.Controllers
 
         // POST: /Home/AddToCart
         [HttpPost]
-        [Authorize(Roles = "KhachHang")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddToCart(string maSanPham, string maBienThe, int soLuong = 1)
         {
@@ -111,8 +109,6 @@ namespace Glasses.Controllers
         }
 
         // GET: /Home/Cart
-        [HttpGet]
-        [Authorize(Roles = "KhachHang")]
         public async Task<IActionResult> Cart()
         {
             if (User.Identity?.IsAuthenticated != true)
@@ -150,7 +146,6 @@ namespace Glasses.Controllers
 
         // POST: /Home/UpdateCartQuantity
         [HttpPost]
-        [Authorize(Roles = "KhachHang")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateCartQuantity(string maGioHang, string maBienThe, int soLuong)
         {
@@ -177,7 +172,6 @@ namespace Glasses.Controllers
 
         // POST: /Home/RemoveFromCart
         [HttpPost]
-        [Authorize(Roles = "KhachHang")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveFromCart(string maGioHang, string maBienThe)
         {
@@ -195,7 +189,6 @@ namespace Glasses.Controllers
 
         // GET: /Home/Checkout
         [HttpGet]
-        [Authorize(Roles = "KhachHang")]
         public async Task<IActionResult> Checkout()
         {
             if (User.Identity?.IsAuthenticated != true)
@@ -233,15 +226,13 @@ namespace Glasses.Controllers
                 return RedirectToAction("Cart", "Home");
             }
 
-            CheckoutViewModel model = new CheckoutViewModel
+            var model = new CheckoutViewModel
             {
-                HoTenNguoiNhan = string.Empty,
-                SoDienThoai = string.Empty,
-                DiaChiGiaoHang = string.Empty,
-                GhiChu = string.Empty,
-                PhuongThucThanhToan = "Thanh toán khi nhận hàng",
+                HoTenNguoiNhan = "",
+                SoDienThoai = "",
+                DiaChiGiaoHang = "",
                 CartItems = items,
-                TongTien = items.Sum(i => (i.BienThe?.SanPham?.GiaDaGiam ?? 0m) * i.SoLuong)
+                TongTien = items.Sum(i => (i.BienThe?.SanPham?.GiaDaGiam ?? 0) * i.SoLuong)
             };
 
             return View(model);
@@ -249,7 +240,6 @@ namespace Glasses.Controllers
 
         // POST: /Home/Checkout
         [HttpPost]
-        [Authorize(Roles = "KhachHang")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Checkout(CheckoutViewModel model)
         {
@@ -369,7 +359,6 @@ namespace Glasses.Controllers
 
         // GET: /Home/OrderSuccess/DH...
         [HttpGet]
-        [Authorize]
         public async Task<IActionResult> OrderSuccess(string id)
         {
             if (string.IsNullOrEmpty(id))
